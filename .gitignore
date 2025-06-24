@@ -22,3 +22,6 @@ theia.txt
 ## cadets
 ta1-cadets-e3-official*
 cadets.txt
+## 训练结果
+*.pt
+*.pkl
