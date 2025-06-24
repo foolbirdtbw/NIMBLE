@@ -64,80 +64,43 @@ class GMAEModel(nn.Module):
         dec_in_dim = hidden_dim
         dec_num_hidden = hidden_dim
 
-        # build encoder
-        self.encoder = GAT(
+
+         # 编码器使用PNA
+        self.encoder = PNA(
             n_dim=n_dim,
             e_dim=e_dim,
-            hidden_dim=enc_num_hidden,
-            out_dim=enc_num_hidden,
+            hidden_dim=hidden_dim,
+            out_dim=hidden_dim,
             n_layers=n_layers,
-            n_heads=enc_nhead,
-            n_heads_out=enc_nhead,
-            concat_out=True,
+            aggregators=['mean', 'min', 'max', 'std'],
+            scalers=['identity', 'amplification', 'attenuation'],
             activation=activation,
             feat_drop=feat_drop,
-            attn_drop=0.0,
-            negative_slope=negative_slope,
+            edge_drop=0.0,
             residual=residual,
             norm=create_norm(norm),
-            encoding=True,
+            encoding=True
         )
 
-        # build decoder for attribute prediction
-        self.decoder = GAT(
+        # 解码器也使用PNA
+        self.decoder = PNA(
             n_dim=dec_in_dim,
             e_dim=e_dim,
             hidden_dim=dec_num_hidden,
             out_dim=n_dim,
             n_layers=1,
-            n_heads=n_heads,
-            n_heads_out=1,
-            concat_out=True,
+            aggregators=['mean', 'min', 'max', 'std'],
+            scalers=['identity', 'amplification', 'attenuation'],
             activation=activation,
             feat_drop=feat_drop,
-            attn_drop=0.0,
-            negative_slope=negative_slope,
+            edge_drop=0.0,
             residual=residual,
             norm=create_norm(norm),
-            encoding=False,
+            encoding=False
         )
 
-         # 编码器使用PNA
-        # self.encoder = PNA(
-        #     n_dim=n_dim,
-        #     e_dim=e_dim,
-        #     hidden_dim=enc_num_hidden,
-        #     out_dim=enc_num_hidden,
-        #     n_layers=n_layers,
-        #     aggregators=['mean', 'min', 'max', 'std'],
-        #     scalers=['identity', 'amplification', 'attenuation'],
-        #     activation=activation,
-        #     feat_drop=feat_drop,
-        #     edge_drop=0.0,
-        #     residual=residual,
-        #     norm=create_norm(norm),
-        #     encoding=True
-        # )
-
-        # # 解码器也使用PNA
-        # self.decoder = PNA(
-        #     n_dim=dec_in_dim,
-        #     e_dim=e_dim,
-        #     hidden_dim=dec_num_hidden,
-        #     out_dim=n_dim,
-        #     n_layers=1,
-        #     aggregators=['mean', 'min', 'max', 'std'],
-        #     scalers=['identity', 'amplification', 'attenuation'],
-        #     activation=activation,
-        #     feat_drop=feat_drop,
-        #     edge_drop=0.0,
-        #     residual=residual,
-        #     norm=create_norm(norm),
-        #     encoding=False
-        # )
-
         self.enc_mask_token = nn.Parameter(torch.zeros(1, n_dim))
-        self.encoder_to_decoder = nn.Linear(dec_in_dim * n_layers, dec_in_dim, bias=False)
+        self.encoder_to_decoder = nn.Linear(hidden_dim * n_layers, dec_in_dim, bias=False)
 
         # * setup loss function
         self.criterion = self.setup_loss_fn(loss_fn, alpha_l)

@@ -16,7 +16,7 @@ class PNA(nn.Module):
                  activation='relu',
                  feat_drop=0.0,
                  edge_drop=0.0,
-                 residual=False,
+                 residual=True,
                  norm=None,
                  concat_out=False,
                  encoding=False):
@@ -44,7 +44,7 @@ class PNA(nn.Module):
         else:
             self.pna_layers.append(PNAConv(
                 in_size=n_dim,
-                out_size=hidden_dim,
+                out_size=out_dim,
                 aggregators=aggregators,
                 scalers=scalers,
                 edge_feat_size=e_dim,
@@ -55,8 +55,8 @@ class PNA(nn.Module):
             
             for _ in range(1, self.n_layers - 1):
                 self.pna_layers.append(PNAConv(
-                    in_size=hidden_dim,
-                    out_size=hidden_dim,
+                    in_size=out_dim,
+                    out_size=out_dim,
                     aggregators=aggregators,
                     scalers=scalers,
                     edge_feat_size=e_dim,
@@ -66,7 +66,7 @@ class PNA(nn.Module):
                 ))
                 
             self.pna_layers.append(PNAConv(
-                in_size=hidden_dim,
+                in_size=out_dim,
                 out_size=out_dim,
                 aggregators=aggregators,
                 scalers=scalers,
