@@ -6,6 +6,7 @@ Include
 share
 __pycache__
 # Dataset
+data/
 ## trace dataset
 trace.txt
 ta1-trace-e3-official-1*
