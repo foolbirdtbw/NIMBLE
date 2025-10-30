@@ -25,3 +25,10 @@ cadets.txt
 ## 训练结果
 *.pt
 *.pkl
+
+## 杂七杂八
+.vscode/
+data/
+results/
+results/
+checkpoints/
