@@ -7,7 +7,7 @@ import torch
 import torch.nn as nn
 import dgl
 import random
-from .pna import PNA
+
 
 def build_model(args):
     num_hidden = args.num_hidden
@@ -64,43 +64,46 @@ class GMAEModel(nn.Module):
         dec_in_dim = hidden_dim
         dec_num_hidden = hidden_dim
 
-
-         # 编码器使用PNA
-        self.encoder = PNA(
+        # build encoder
+        self.encoder = GAT(
             n_dim=n_dim,
             e_dim=e_dim,
-            hidden_dim=hidden_dim,
-            out_dim=hidden_dim,
+            hidden_dim=enc_num_hidden,
+            out_dim=enc_num_hidden,
             n_layers=n_layers,
-            aggregators=['mean', 'min', 'max', 'std'],
-            scalers=['identity', 'amplification', 'attenuation'],
+            n_heads=enc_nhead,
+            n_heads_out=enc_nhead,
+            concat_out=True,
             activation=activation,
             feat_drop=feat_drop,
-            edge_drop=0.0,
+            attn_drop=0.0,
+            negative_slope=negative_slope,
             residual=residual,
             norm=create_norm(norm),
-            encoding=True
+            encoding=True,
         )
 
-        # 解码器也使用PNA
-        self.decoder = PNA(
+        # build decoder for attribute prediction
+        self.decoder = GAT(
             n_dim=dec_in_dim,
             e_dim=e_dim,
             hidden_dim=dec_num_hidden,
             out_dim=n_dim,
             n_layers=1,
-            aggregators=['mean', 'min', 'max', 'std'],
-            scalers=['identity', 'amplification', 'attenuation'],
+            n_heads=n_heads,
+            n_heads_out=1,
+            concat_out=True,
             activation=activation,
             feat_drop=feat_drop,
-            edge_drop=0.0,
+            attn_drop=0.0,
+            negative_slope=negative_slope,
             residual=residual,
             norm=create_norm(norm),
-            encoding=False
+            encoding=False,
         )
 
         self.enc_mask_token = nn.Parameter(torch.zeros(1, n_dim))
-        self.encoder_to_decoder = nn.Linear(hidden_dim * n_layers, dec_in_dim, bias=False)
+        self.encoder_to_decoder = nn.Linear(dec_in_dim * n_layers, dec_in_dim, bias=False)
 
         # * setup loss function
         self.criterion = self.setup_loss_fn(loss_fn, alpha_l)
