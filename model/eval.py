@@ -31,10 +31,10 @@ def batch_level_evaluation(model, pooler, device, method, dataset, n_dim=0, e_di
     x = np.concatenate(x_list, axis=0)
     y = np.array(y_list)
     if 'knn' in method:
-        test_auc, test_std = evaluate_batch_level_using_knn(100, dataset, x, y)
+        test_auc, test_std, tp, fp, tn, fn = evaluate_batch_level_using_knn(100, dataset, x, y)
     else:
         raise NotImplementedError
-    return test_auc, test_std
+    return test_auc, test_std, tp, fp, tn, fn
 
 
 def evaluate_batch_level_using_knn(repeat, dataset, embeddings, labels):
@@ -111,7 +111,7 @@ def evaluate_batch_level_using_knn(repeat, dataset, embeddings, labels):
         print('FN: {}+{}'.format(np.mean(fn_list), np.std(fn_list)))
         print('TP: {}+{}'.format(np.mean(tp_list), np.std(tp_list)))
         print('FP: {}+{}'.format(np.mean(fp_list), np.std(fp_list)))
-        return np.mean(auc_list), np.std(auc_list)
+        return np.mean(auc_list), np.std(auc_list), np.mean(tp_list), np.mean(fp_list), np.mean(tn_list), np.mean(fn_list)
     else:
         set_random_seed(0)
         np.random.shuffle(benign_idx)
@@ -231,4 +231,4 @@ def evaluate_entity_level_using_knn(dataset, x_train, x_test, y_test):
     print('FN: {}'.format(fn))
     print('TP: {}'.format(tp))
     print('FP: {}'.format(fp))
-    return auc, 0.0, None, None
+    return auc, 0.0, tp, fp, tn, fn

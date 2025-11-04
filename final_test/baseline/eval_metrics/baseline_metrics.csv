@@ -1,0 +1,4 @@
+dataset,training_time,training_memory_usage,checkpoint_path,auc,std,tp,fp,tn,fn
+streamspot,42.0561273097992,3726.78125,.\final_test\baseline\checkpoints\baseline_checkpoint_streamspot.pt,1.0,0.0,99.9,0.82,99.18,0.1
+wget,22.558318853378296,5059.98193359375,.\final_test\baseline\checkpoints\baseline_checkpoint_wget.pt,0.98,0.02,23.87,1.54,23.46,1.13
+trace,,,,0.999913,0.000000,68072.00,589.00,615432.00,14.00

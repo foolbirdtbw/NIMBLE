@@ -56,6 +56,7 @@ def main(main_args):
         model = batch_level_train(model, graphs, (extract_dataloaders(train_index, batch_size)),
                                   optimizer, main_args.max_epoch, device, main_args.n_dim, main_args.e_dim)
         torch.save(model.state_dict(), "./checkpoints/checkpoint-{}.pt".format(dataset_name))
+        return model
     else:
         metadata = load_metadata(dataset_name)
         main_args.n_dim = metadata['node_feature_dim']
@@ -83,7 +84,7 @@ def main(main_args):
         save_dict_path = './eval_result/distance_save_{}.pkl'.format(dataset_name)
         if os.path.exists(save_dict_path):
             os.unlink(save_dict_path)
-    return
+    return model
 
 
 if __name__ == '__main__':
