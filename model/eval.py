@@ -26,10 +26,18 @@ def batch_level_evaluation(model, pooler, device, method, dataset, n_dim=0, e_di
                 out = pooler(g, out).cpu().numpy()
             else:
                 out = pooler(g, out, n_types=data['n_feat']).cpu().numpy()
+            # 检测并处理NaN值
+            if np.isnan(out).any() or np.isinf(out).any():
+                print(f"Warning: NaN/Inf detected in embedding for graph {i}, replacing with zeros")
+                out = np.nan_to_num(out, nan=0.0, posinf=0.0, neginf=0.0)
             y_list.append(label)
             x_list.append(out)
     x = np.concatenate(x_list, axis=0)
     y = np.array(y_list)
+    # 最终检查：如果还有NaN，用0替换
+    if np.isnan(x).any() or np.isinf(x).any():
+        print(f"Warning: NaN/Inf detected in final embeddings, replacing with zeros")
+        x = np.nan_to_num(x, nan=0.0, posinf=0.0, neginf=0.0)
     if 'knn' in method:
         test_auc, test_std, tp, fp, tn, fn = evaluate_batch_level_using_knn(100, dataset, x, y)
     else:

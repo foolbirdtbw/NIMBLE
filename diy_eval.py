@@ -112,9 +112,18 @@ def main(main_args, method_name: Optional[str] = None) -> Dict[str, Any]:
             x_train = []
             for i in range(n_train):
                 g = load_entity_level_dataset(dataset_name, 'train', i).to(device)
-                x_train.append(model.embed(g).cpu().numpy())
+                emb = model.embed(g).cpu().numpy()
+                # 检测并处理NaN值
+                if np.isnan(emb).any() or np.isinf(emb).any():
+                    print(f"Warning: NaN/Inf detected in train embedding {i}, replacing with zeros")
+                    emb = np.nan_to_num(emb, nan=0.0, posinf=0.0, neginf=0.0)
+                x_train.append(emb)
                 del g
             x_train = np.concatenate(x_train, axis=0)
+            # 最终检查
+            if np.isnan(x_train).any() or np.isinf(x_train).any():
+                print(f"Warning: NaN/Inf detected in x_train, replacing with zeros")
+                x_train = np.nan_to_num(x_train, nan=0.0, posinf=0.0, neginf=0.0)
 
             skip_benign = 0
             x_test = []
@@ -123,9 +132,18 @@ def main(main_args, method_name: Optional[str] = None) -> Dict[str, Any]:
                 # Exclude training samples from the test set (preserve original logic)
                 if i != n_test - 1:
                     skip_benign += g.number_of_nodes()
-                x_test.append(model.embed(g).cpu().numpy())
+                emb = model.embed(g).cpu().numpy()
+                # 检测并处理NaN值
+                if np.isnan(emb).any() or np.isinf(emb).any():
+                    print(f"Warning: NaN/Inf detected in test embedding {i}, replacing with zeros")
+                    emb = np.nan_to_num(emb, nan=0.0, posinf=0.0, neginf=0.0)
+                x_test.append(emb)
                 del g
             x_test = np.concatenate(x_test, axis=0)
+            # 最终检查
+            if np.isnan(x_test).any() or np.isinf(x_test).any():
+                print(f"Warning: NaN/Inf detected in x_test, replacing with zeros")
+                x_test = np.nan_to_num(x_test, nan=0.0, posinf=0.0, neginf=0.0)
 
             n = x_test.shape[0]
             y_test = np.zeros(n)

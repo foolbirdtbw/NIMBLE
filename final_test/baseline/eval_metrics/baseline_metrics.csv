@@ -1,4 +1,4 @@
 dataset,training_time,training_memory_usage,checkpoint_path,auc,std,tp,fp,tn,fn
-streamspot,42.0561273097992,3726.78125,.\final_test\baseline\checkpoints\baseline_checkpoint_streamspot.pt,1.0,0.0,99.9,0.82,99.18,0.1
-wget,22.558318853378296,5059.98193359375,.\final_test\baseline\checkpoints\baseline_checkpoint_wget.pt,0.98,0.02,23.87,1.54,23.46,1.13
-trace,,,,0.999913,0.000000,68072.00,589.00,615432.00,14.00
+streamspot,42.15184807777405,3726.78125,.\final_test\baseline\checkpoints\baseline_checkpoint_streamspot.pt,0.999530,0.000689,99.90,0.82,99.18,0.10
+wget,22.38916826248169,5061.33837890625,.\final_test\baseline\checkpoints\baseline_checkpoint_wget.pt,0.979184,0.014921,24.07,1.67,23.33,0.93
+trace,110.25436425209044,5342.7666015625,.\final_test\baseline\checkpoints\baseline_checkpoint_trace.pt,0.999915,0.0,68072.0,589.0,615432.0,14.0
