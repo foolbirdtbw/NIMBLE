@@ -1,0 +1,16 @@
+\begin{table}
+\caption{Parameter Sensitivity: Impact of Hidden Dimensions and Layers}
+\label{tab:dim_layer_sensitivity}
+\begin{tabular}{rrlrrrr}
+\toprule
+hidden_dim & num_layers & dataset & auc & f1_score & training_time & training_memory_usage \\
+\midrule
+64.0000 & 3.0000 & streamspot & 0.9815 & 0.9822 & 42.3587 & 3147.8384 \\
+64.0000 & 3.0000 & trace & 0.9997 & 0.9936 & 89.0194 & 4843.6592 \\
+64.0000 & 3.0000 & wget & 0.8751 & 0.8351 & 21.2009 & 3751.1299 \\
+96.0000 & 3.0000 & streamspot & 0.9995 & 0.9957 & 40.3852 & 3146.8081 \\
+96.0000 & 3.0000 & trace & 0.9997 & 0.9795 & 101.1734 & 7000.7246 \\
+96.0000 & 3.0000 & wget & 0.9728 & 0.9412 & 21.3441 & 3749.8340 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,38 @@
+
+================================================================================
+消融实验分析报告
+================================================================================
+
+
+【数据集: streamspot】
+
+性能排名 (按AUC):
+  1. No GraphSAGE (GCN + Denoising)
+     AUC: 0.994620, F1: 0.974690, Precision: 0.991009, Recall: 0.958900
+  2. Baseline (GCN only)
+     AUC: 0.994293, F1: 0.974346, Precision: 0.990191, Recall: 0.959000
+  3. Full Model (GraphSAGE + Denoising)
+     AUC: 0.981287, F1: 0.981731, Precision: 0.964582, Recall: 0.999500
+  4. No Denoising (GraphSAGE only)
+     AUC: 0.980139, F1: 0.981249, Precision: 0.963652, Recall: 0.999500
+
+关键对比分析:
+
+  1. Denoising的贡献:
+     Full Model (GraphSAGE + Denoising): AUC = 0.981287
+     No Denoising (GraphSAGE only):     AUC = 0.980139
+     性能提升: +0.12%
+     ✓ Denoising 有效！
+
+  2. GraphSAGE的贡献:
+     Full Model (GraphSAGE + Denoising): AUC = 0.981287
+     No GraphSAGE (GCN + Denoising):     AUC = 0.994620
+     性能提升: -1.34%
+     ✗ GraphSAGE 无显著改进
+
+  3. 完整模型 vs 基础模型:
+     Full Model (GraphSAGE + Denoising): AUC = 0.981287
+     Baseline (GCN only):                 AUC = 0.994293
+     总体性能提升: -1.31%
+
+================================================================================

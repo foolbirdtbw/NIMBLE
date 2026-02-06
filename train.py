@@ -4,7 +4,7 @@ import torch
 import warnings
 from tqdm import tqdm
 from utils.loaddata import load_batch_level_dataset, load_entity_level_dataset, load_metadata
-from model.autoencoder import build_model
+from model.autoencoder_graphsage_denosing import build_model
 from torch.utils.data.sampler import SubsetRandomSampler
 from dgl.dataloading import GraphDataLoader
 from model.train import batch_level_train
@@ -24,18 +24,31 @@ def extract_dataloaders(entries, batch_size):
 def main(main_args):
     device = main_args.device if main_args.device >= 0 else "cpu"
     dataset_name = main_args.dataset
+    
+    # helper to set default if not present
+    def set_default(args, key, value):
+        if not hasattr(args, key) or getattr(args, key) is None:
+            setattr(args, key, value)
+
     if dataset_name == 'streamspot':
-        main_args.num_hidden = 256
-        main_args.max_epoch = 5
-        main_args.num_layers = 4
+        set_default(main_args, 'num_hidden', 256)
+        set_default(main_args, 'max_epoch', 5)
+        set_default(main_args, 'num_layers', 4)
+        set_default(main_args, 'graphsage_rep_mode', 'concat')
     elif dataset_name == 'wget':
-        main_args.num_hidden = 256
-        main_args.max_epoch = 2
-        main_args.num_layers = 4
+        set_default(main_args, 'num_hidden', 256)
+        set_default(main_args, 'max_epoch', 2)
+        set_default(main_args, 'num_layers', 4)
+        set_default(main_args, 'graphsage_rep_mode', 'concat')
+    elif dataset_name == 'trace':
+        set_default(main_args, 'num_hidden', 64)
+        set_default(main_args, 'max_epoch', 50)
+        set_default(main_args, 'num_layers', 3)
     else:
-        main_args.num_hidden = 64
-        main_args.max_epoch = 50
-        main_args.num_layers = 3
+        # Default fallback
+        set_default(main_args, 'num_hidden', 64)
+        set_default(main_args, 'max_epoch', 40)
+        set_default(main_args, 'num_layers', 3)
     set_random_seed(0)
 
     if dataset_name == 'streamspot' or dataset_name == 'wget':
@@ -78,7 +91,11 @@ def main(main_args):
                 epoch_loss += loss.item()
                 loss.backward()
                 optimizer.step()
-                del g
+                
+                # Clean up memory to prevent OOM
+                del g, loss
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
             epoch_iter.set_description(f"Epoch {epoch} | train_loss: {epoch_loss:.4f}")
         torch.save(model.state_dict(), "./checkpoints/checkpoint-{}.pt".format(dataset_name))
         save_dict_path = './eval_result/distance_save_{}.pkl'.format(dataset_name)

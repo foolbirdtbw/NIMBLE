@@ -16,5 +16,6 @@ def build_args():
     parser.add_argument("--optimizer", type=str, default="adam")
     parser.add_argument("--loss_fn", type=str, default='sce')
     parser.add_argument("--pooling", type=str, default="mean")
+    parser.add_argument("--eval_method", type=str, default="iforest", choices=['knn', 'iforest', 'lof', 'svm', 'recon'], help="method for anomaly detection")
     args = parser.parse_args()
     return args

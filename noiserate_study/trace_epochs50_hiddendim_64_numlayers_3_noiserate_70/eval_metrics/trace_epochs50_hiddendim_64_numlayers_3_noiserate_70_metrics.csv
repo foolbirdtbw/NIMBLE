@@ -1,0 +1,2 @@
+dataset,training_time,training_memory_usage,checkpoint_path,auc,std,tp,fp,tn,fn,precision,recall,f1,accuracy,fpr,eval_time
+trace,113.7906801700592,4861.0419921875,.\noiserate_study\trace_epochs50_hiddendim_64_numlayers_3_noiserate_70\checkpoints\trace_epochs50_hiddendim_64_numlayers_3_noiserate_70_checkpoint_trace.pt,0.999617,0.000000,68072.00,958.00,615063.00,14.00,0.986122,0.999794,0.992911,0.998579,0.001555,877.5134

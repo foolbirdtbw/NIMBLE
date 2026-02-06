@@ -1,0 +1,3 @@
+dataset,training_time,training_memory_usage,checkpoint_path,auc,std,tp,fp,tn,fn,precision,recall,f1,accuracy,fpr,eval_time
+streamspot,19.446277618408203,3141.18896484375,.\sensitivity_test\graphsage_denosing_epochs2_hiddendim_256_numlayers_4\checkpoints\graphsage_denosing_epochs2_hiddendim_256_numlayers_4_checkpoint_streamspot.pt,0.979295,0.015015,99.90,3.99,96.01,0.10,0.961594,0.999000,0.979940,0.979550,0.039900,12.5169
+wget,40.02178859710693,3749.4423828125,.\sensitivity_test\graphsage_denosing_epochs2_hiddendim_256_numlayers_4\checkpoints\graphsage_denosing_epochs2_hiddendim_256_numlayers_4_checkpoint_wget.pt,0.877936,0.029565,20.24,3.09,21.91,4.76,0.867553,0.8096,0.837575,0.843,0.1236,12.5194

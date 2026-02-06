@@ -1,7 +1,7 @@
 import torch
 import warnings
 from utils.loaddata import load_batch_level_dataset, load_entity_level_dataset, load_metadata
-from model.autoencoder import build_model
+from model.autoencoder_graphsage_denosing import build_model
 from utils.poolers import Pooling
 from utils.utils import set_random_seed
 import numpy as np
@@ -32,8 +32,8 @@ def main(main_args):
         model.load_state_dict(torch.load("./checkpoints/checkpoint-{}.pt".format(dataset_name), map_location=device))
         model = model.to(device)
         pooler = Pooling(main_args.pooling)
-        test_auc, test_std = batch_level_evaluation(model, pooler, device, ['knn'], args.dataset, main_args.n_dim,
-                                                    main_args.e_dim)
+        test_auc, test_std, _, _, _, _ = batch_level_evaluation(model, pooler, device, main_args.eval_method, main_args.dataset, main_args.n_dim,
+                                                              main_args.e_dim)
     else:
         metadata = load_metadata(dataset_name)
         main_args.n_dim = metadata['node_feature_dim']

@@ -182,13 +182,14 @@ class GCNIILayer(nn.Module):
             # 特征变换
             h = self.fc(feat_dst)
             
+            # 先对源节点特征进行投影
+            feat_src_proj = self.fc(feat_src)
+            g.srcdata['h'] = feat_src_proj
+            
             # 边特征处理
             if 'attr' in g.edata:
                 edge_feat = self.fc_edge(g.edata['attr'])
                 g.edata['e'] = edge_feat
-            
-            # 设置源节点特征
-            g.srcdata['h'] = feat_src
             
             # 消息传递（均值聚合）
             if 'e' in g.edata:
@@ -199,9 +200,8 @@ class GCNIILayer(nn.Module):
             else:
                 g.update_all(fn.copy_u('h', 'm'), fn.mean('m', 'neigh'))
             
-            # 获取聚合结果并变换
+            # 获取聚合结果
             neigh = g.dstdata['neigh']
-            neigh = self.fc(neigh)
             
             # GCNII更新公式：
             # h^(l+1) = (1 - alpha) * P * h^(l) + alpha * h^(0) + lamda * h^(l)

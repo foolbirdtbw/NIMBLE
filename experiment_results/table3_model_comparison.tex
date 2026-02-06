@@ -1,0 +1,31 @@
+\begin{table}
+\caption{Model Comparison: Performance and Resource Overhead}
+\label{tab:model_comparison}
+\begin{tabular}{llrrrrrrr}
+\toprule
+experiment & dataset & auc & f1_score & precision & recall & accuracy & training_time & training_memory_usage \\
+\midrule
+GCNII & streamspot & 0.9992 & 0.9919 & 0.9849 & 0.9990 & 0.9919 & 77.4794 & 5252.4370 \\
+GCNII & trace & 0.9999 & 0.9876 & 0.9757 & 0.9998 & 0.9975 & 155.6470 & 8487.1230 \\
+GCNII & wget & 0.9858 & 0.9630 & 0.9345 & 0.9932 & 0.9618 & 34.2867 & 6224.8726 \\
+baseline & streamspot & 0.9995 & 0.9954 & 0.9919 & 0.9990 & 0.9954 & 42.1518 & 3726.7812 \\
+baseline & trace & 0.9999 & 0.9956 & 0.9914 & 0.9998 & 0.9991 & 110.2544 & 5342.7666 \\
+baseline & wget & 0.9792 & 0.9488 & 0.9351 & 0.9628 & 0.9480 & 22.3892 & 5061.3384 \\
+gin & streamspot & 0.9134 & 0.9428 & 0.9029 & 0.9865 & 0.9402 & 46.6043 & 3890.6919 \\
+gin & trace & 0.6061 & 0.3342 & 0.2006 & 0.9999 & 0.6035 & 97.0464 & 5915.6265 \\
+gin & wget & 0.9116 & 0.8645 & 0.8094 & 0.9276 & 0.8546 & 24.8558 & 4632.0513 \\
+graphsage & streamspot & 0.9997 & 0.9964 & 0.9928 & 1.0000 & 0.9963 & 42.1062 & 3153.5225 \\
+graphsage & trace & 0.9996 & 0.9931 & 0.9865 & 0.9998 & 0.9986 & 167.3273 & 4860.2686 \\
+graphsage & wget & 0.9772 & 0.9455 & 0.9540 & 0.9372 & 0.9460 & 22.2387 & 3758.1523 \\
+graphsage_denoising & streamspot & 0.9995 & 0.9957 & 0.9929 & 0.9985 & 0.9957 & 41.2995 & 3147.8384 \\
+graphsage_denoising & trace & 0.9997 & 0.9932 & 0.9866 & 0.9998 & 0.9986 & 93.8929 & 4845.6328 \\
+graphsage_denoising & wget & 0.9736 & 0.9408 & 0.9499 & 0.9320 & 0.9414 & 27.5236 & 3751.1299 \\
+new_baseline & streamspot & 0.9995 & 0.9954 & 0.9919 & 0.9990 & 0.9954 & 42.4999 & 3726.7812 \\
+new_baseline & trace & 0.9999 & 0.9956 & 0.9914 & 0.9998 & 0.9991 & 152.2835 & 5342.6880 \\
+new_baseline & wget & 0.9796 & 0.9481 & 0.9317 & 0.9652 & 0.9472 & 24.3147 & 5059.9819 \\
+transformer & streamspot & 0.9936 & 0.9766 & 0.9789 & 0.9743 & 0.9767 & 69.8280 & 7630.4053 \\
+transformer & trace & 0.5600 & 0.3068 & 0.1812 & 1.0000 & 0.5503 & 320.0886 & 11578.0635 \\
+transformer & wget & 0.7045 & 0.7243 & 0.6449 & 0.8260 & 0.6856 & 39.2567 & 9157.3403 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,4 @@
+dataset,variant,variant_name,training_time,training_memory_usage,checkpoint_path,status,auc,std,tp,fp,tn,fn,precision,recall,f1,accuracy,fpr
+streamspot,full,Full Model (GraphSAGE + Denoising),42.3207106590271,3147.83837890625,.\ablation_study\full\checkpoints\ablation_full_streamspot.pt,completed,0.981287,0.015344,99.95,3.67,96.33,0.05,0.964582,0.9995,0.981731,0.9814,0.0367
+wget,full,Full Model (GraphSAGE + Denoising),22.5696439743042,3750.3994140625,.\ablation_study\full\checkpoints\ablation_full_wget.pt,completed,0.8776,0.029967,20.63,3.7,21.3,4.37,0.847924,0.8252,0.836408,0.8386,0.148
+trace,full,Full Model (GraphSAGE + Denoising),,,.\ablation_study\full\checkpoints\ablation_full_trace.pt,skipped,0.999616,0.000000,68072.00,1384.00,614637.00,14.00,0.980074,0.999794,0.989836,0.997956,0.002247

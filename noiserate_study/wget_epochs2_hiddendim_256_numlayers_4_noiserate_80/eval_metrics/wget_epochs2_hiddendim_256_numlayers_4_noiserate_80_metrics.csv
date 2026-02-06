@@ -1,0 +1,2 @@
+dataset,training_time,training_memory_usage,checkpoint_path,auc,std,tp,fp,tn,fn,precision,recall,f1,accuracy,fpr,eval_time
+wget,20.534850597381592,3753.876953125,.\noiserate_study\wget_epochs2_hiddendim_256_numlayers_4_noiserate_80\checkpoints\wget_epochs2_hiddendim_256_numlayers_4_noiserate_80_checkpoint_wget.pt,0.874624,0.031214,20.44,3.73,21.27,4.56,0.845676,0.817600,0.831401,0.834200,0.149200,10.1876

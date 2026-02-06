@@ -1,0 +1,2 @@
+dataset,training_time,training_memory_usage,checkpoint_path,auc,std,tp,fp,tn,fn,precision,recall,f1,accuracy,fpr,eval_time
+trace,974.0344750881195,6999.0498046875,.\sensitivity_test\graphsage_denosing_epochs50_hiddendim_96_numlayers_3\checkpoints\graphsage_denosing_epochs50_hiddendim_96_numlayers_3_checkpoint_trace.pt,0.999735,0.000000,68073.00,2925.00,613096.00,13.00,0.958802,0.999809,0.978876,0.995705,0.004748,1157.3228

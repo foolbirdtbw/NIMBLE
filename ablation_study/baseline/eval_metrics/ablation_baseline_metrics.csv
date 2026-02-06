@@ -1,0 +1,4 @@
+dataset,variant,variant_name,training_time,training_memory_usage,checkpoint_path,status,auc,std,tp,fp,tn,fn,precision,recall,f1,accuracy,fpr
+streamspot,baseline,Baseline (GCN only),29.64436936378479,2799.095703125,.\ablation_study\baseline\checkpoints\ablation_baseline_streamspot.pt,completed,0.994293,0.004271,95.9,0.95,99.05,4.1,0.990191,0.959,0.974346,0.97475,0.0095
+wget,baseline,Baseline (GCN only),14.07343053817749,3310.20458984375,.\ablation_study\baseline\checkpoints\ablation_baseline_wget.pt,completed,0.789584,0.03913,20.27,7.11,17.89,4.73,0.740321,0.8108,0.77396,0.7632,0.2844
+trace,baseline,Baseline (GCN only),,,.\ablation_study\baseline\checkpoints\ablation_baseline_trace.pt,skipped,0.955838,0.000000,68085.00,39818.00,576203.00,1.00,0.630983,0.999985,0.773742,0.941794,0.064637

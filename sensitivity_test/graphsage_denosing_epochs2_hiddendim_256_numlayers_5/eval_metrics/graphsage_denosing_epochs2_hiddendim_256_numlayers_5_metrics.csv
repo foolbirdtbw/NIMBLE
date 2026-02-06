@@ -1,0 +1,2 @@
+dataset,training_time,training_memory_usage,checkpoint_path,auc,std,tp,fp,tn,fn,precision,recall,f1,accuracy,fpr,eval_time
+wget,46.93334436416626,4681.75927734375,.\sensitivity_test\graphsage_denosing_epochs2_hiddendim_256_numlayers_5\checkpoints\graphsage_denosing_epochs2_hiddendim_256_numlayers_5_checkpoint_wget.pt,0.874272,0.031031,20.59,4.17,20.83,4.41,0.831583,0.823600,0.827572,0.828400,0.166800,13.3896

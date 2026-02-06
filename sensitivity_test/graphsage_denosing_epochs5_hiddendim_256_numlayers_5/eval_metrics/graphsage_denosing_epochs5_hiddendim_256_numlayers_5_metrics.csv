@@ -1,0 +1,2 @@
+dataset,training_time,training_memory_usage,checkpoint_path,auc,std,tp,fp,tn,fn,precision,recall,f1,accuracy,fpr,eval_time
+streamspot,52.58355641365051,3953.44189453125,.\sensitivity_test\graphsage_denosing_epochs5_hiddendim_256_numlayers_5\checkpoints\graphsage_denosing_epochs5_hiddendim_256_numlayers_5_checkpoint_streamspot.pt,0.978928,0.014980,99.95,3.39,96.61,0.05,0.967196,0.999500,0.983083,0.982800,0.033900,13.5366

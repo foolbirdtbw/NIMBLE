@@ -1,0 +1,38 @@
+
+================================================================================
+消融实验分析报告
+================================================================================
+
+
+【数据集: wget】
+
+性能排名 (按AUC):
+  1. Full Model (GraphSAGE + Denoising)
+     AUC: 0.877600, F1: 0.836408, Precision: 0.847924, Recall: 0.825200
+  2. No Denoising (GraphSAGE only)
+     AUC: 0.876992, F1: 0.834550, Precision: 0.846217, Recall: 0.823200
+  3. No GraphSAGE (GCN + Denoising)
+     AUC: 0.793504, F1: 0.777604, Precision: 0.761503, Recall: 0.794400
+  4. Baseline (GCN only)
+     AUC: 0.789584, F1: 0.773960, Precision: 0.740321, Recall: 0.810800
+
+关键对比分析:
+
+  1. Denoising的贡献:
+     Full Model (GraphSAGE + Denoising): AUC = 0.877600
+     No Denoising (GraphSAGE only):     AUC = 0.876992
+     性能提升: +0.07%
+     ✓ Denoising 有效！
+
+  2. GraphSAGE的贡献:
+     Full Model (GraphSAGE + Denoising): AUC = 0.877600
+     No GraphSAGE (GCN + Denoising):     AUC = 0.793504
+     性能提升: +10.60%
+     ✓ GraphSAGE 有效！
+
+  3. 完整模型 vs 基础模型:
+     Full Model (GraphSAGE + Denoising): AUC = 0.877600
+     Baseline (GCN only):                 AUC = 0.789584
+     总体性能提升: +11.15%
+
+================================================================================

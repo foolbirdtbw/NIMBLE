@@ -1,3 +1,4 @@
+from model.gcnii import GCNII
 from .gat import GAT
 from utils.utils import create_norm
 from functools import partial
@@ -65,7 +66,7 @@ class GMAEModel(nn.Module):
         dec_num_hidden = hidden_dim
 
         # build encoder
-        self.encoder = GAT(
+        self.encoder = GCNII(
             n_dim=n_dim,
             e_dim=e_dim,
             hidden_dim=enc_num_hidden,
@@ -84,7 +85,7 @@ class GMAEModel(nn.Module):
         )
 
         # build decoder for attribute prediction
-        self.decoder = GAT(
+        self.decoder = GCNII(
             n_dim=dec_in_dim,
             e_dim=e_dim,
             hidden_dim=dec_num_hidden,

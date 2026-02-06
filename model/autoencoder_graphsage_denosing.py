@@ -20,6 +20,7 @@ def build_model(args):
     alpha_l = args.alpha_l
     n_dim = args.n_dim
     e_dim = args.e_dim
+    lambda_weight = getattr(args, 'lambda_weight', 1.0)  # Default to 1.0 if not specified
 
     model = GMAEModel(
         n_dim=n_dim,
@@ -34,18 +35,20 @@ def build_model(args):
         noise_rate=noise_rate,
         norm='BatchNorm',
         loss_fn='sce',
-        alpha_l=alpha_l
+        alpha_l=alpha_l,
+        lambda_weight=lambda_weight
     )
     return model
 
 
 class GMAEModel(nn.Module):
     def __init__(self, n_dim, e_dim, hidden_dim, n_layers, n_heads, activation,
-                 feat_drop, negative_slope, residual, norm, noise_rate=0.5, noise_std=0.1, loss_fn="sce", alpha_l=2):
+                 feat_drop, negative_slope, residual, norm, noise_rate=0.5, noise_std=0.1, loss_fn="sce", alpha_l=2, lambda_weight=1.0):
         super(GMAEModel, self).__init__()
         self._noise_rate = noise_rate
         self._noise_std = noise_std
         self._output_hidden_size = hidden_dim
+        self._lambda_weight = lambda_weight
         self.recon_loss = nn.BCELoss(reduction='mean')
 
         def init_weights(m):
@@ -157,18 +160,19 @@ class GMAEModel(nn.Module):
         x_rec = recon[noise_nodes]  # Reconstructed features
         loss = self.criterion(x_rec, x_init)
 
-        # Structural Reconstruction
-        threshold = min(10000, g.num_nodes())
+        # Structural Reconstruction  
+        # Reduced threshold to prevent OOM on large graphs
+        threshold = min(5000, g.num_nodes())  # Reduced from 10000 to 5000
 
         negative_edge_pairs = dgl.sampling.global_uniform_negative_sampling(g, threshold)
-        positive_edge_pairs = random.sample(range(g.number_of_edges()), threshold)
+        positive_edge_pairs = random.sample(range(g.number_of_edges()), min(threshold, g.number_of_edges()))
         positive_edge_pairs = (g.edges()[0][positive_edge_pairs], g.edges()[1][positive_edge_pairs])
         sample_src = enc_rep[torch.cat([positive_edge_pairs[0], negative_edge_pairs[0]])].to(g.device)
         sample_dst = enc_rep[torch.cat([positive_edge_pairs[1], negative_edge_pairs[1]])].to(g.device)
         y_pred = self.edge_recon_fc(torch.cat([sample_src, sample_dst], dim=-1)).squeeze(-1)
         y = torch.cat([torch.ones(len(positive_edge_pairs[0])), torch.zeros(len(negative_edge_pairs[0]))]).to(
             g.device)
-        loss += self.recon_loss(y_pred, y)
+        loss += self._lambda_weight * self.recon_loss(y_pred, y)
         return loss
 
     def embed(self, g):

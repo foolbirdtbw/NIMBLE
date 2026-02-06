@@ -1,0 +1,2 @@
+dataset,training_time,training_memory_usage,checkpoint_path,auc,std,tp,fp,tn,fn,precision,recall,f1,accuracy,fpr,eval_time
+streamspot,39.885998010635376,3151.0029296875,.\noiserate_study\streamspot_epochs5_hiddendim_256_numlayers_4_noiserate_90\checkpoints\streamspot_epochs5_hiddendim_256_numlayers_4_noiserate_90_checkpoint_streamspot.pt,0.980108,0.015169,99.99,3.53,96.47,0.01,0.965900,0.999900,0.982606,0.982300,0.035300,12.4001
