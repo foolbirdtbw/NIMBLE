@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Ablation Study: Aggregator}
+  \label{tab:ablation_aggregator}
+  \begin{tabular}{llcccc}
+    \toprule
+    Dataset & Variant & AUC & F1 & PRECISION & RECALL \\
+    \midrule
+    trace & Max aggregator & 0.9992 & 0.9960 & 0.9922 & 0.9998 \\
+    trace & Mean aggregator & 0.9990 & 0.9763 & 0.9538 & 0.9999 \\
+    streamspot & Mean aggregator & 0.9979 & 0.9817 & 0.9741 & 0.9895 \\
+    streamspot & Max aggregator & 0.9978 & 0.9811 & 0.9729 & 0.9895 \\
+    streamspot & Sum aggregator & 0.9093 & 0.9335 & 0.9167 & 0.9510 \\
+    wget & Max aggregator & 0.8900 & 0.8550 & 0.8573 & 0.8528 \\
+    wget & Mean aggregator & 0.8877 & 0.8498 & 0.8653 & 0.8348 \\
+    wget & Sum aggregator & 0.8851 & 0.8701 & 0.8979 & 0.8440 \\
+    trace & Sum aggregator & 0.7976 & 0.5219 & 0.3531 & 0.9999 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

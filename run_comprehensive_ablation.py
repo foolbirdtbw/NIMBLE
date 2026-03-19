@@ -45,9 +45,10 @@ def parse_args():
     
     parser.add_argument(
         '--dataset',
-        type=str,
-        default='trace',
-        help='要运行的数据集 (默认: trace)'
+        nargs='+',
+        default=['wget', 'streamspot'],
+        choices=['trace', 'streamspot', 'wget'],
+        help='要运行的数据集，可指定多个 (默认: wget streamspot)'
     )
     
     parser.add_argument(
@@ -128,7 +129,7 @@ def main():
     try:
         # 创建消融实验实例
         study = ComprehensiveAblationStudy(
-            datasets=[args.dataset],
+            datasets=args.dataset,  # 现在已经是列表了
             ablation_dimensions=args.ablation,
             baseline_config=baseline_config
         )
