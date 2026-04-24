@@ -1,4 +1,0 @@
-dataset,training_time,training_memory_usage,checkpoint_path,auc,std,tp,fp,tn,fn
-streamspot,,,,0.981975,0.014809,99.9,3.44,96.56,0.1
-wget,,,,0.875712,0.032431,20.29,3.36,21.64,4.71
-trace,,,,0.999926,0.000000,68072.00,1047.00,614974.00,14.00

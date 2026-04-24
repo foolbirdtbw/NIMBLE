@@ -1,4 +1,0 @@
-dataset,training_time,training_memory_usage,checkpoint_path,auc,std,tp,fp,tn,fn
-streamspot,42.10617280006409,3153.5224609375,.\final_test\graphsage\checkpoints\graphsage_checkpoint_streamspot.pt,0.999655,0.000603,100.0,0.73,99.27,0.0
-wget,22.23874974250793,3758.15234375,.\final_test\graphsage\checkpoints\graphsage_checkpoint_wget.pt,0.977184,0.012976,23.43,1.13,23.87,1.57
-trace,167.32734990119934,4860.2685546875,.\final_test\graphsage\checkpoints\graphsage_checkpoint_trace.pt,0.999600,0.000000,68072.00,934.00,615087.00,14.00

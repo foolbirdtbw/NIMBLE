@@ -1,4 +1,0 @@
-dataset,training_time,training_memory_usage,checkpoint_path,auc,std,tp,fp,tn,fn
-streamspot,41.29947400093079,3147.83837890625,.\final_test\graphsage_denoising\checkpoints\graphsage_denoising_checkpoint_streamspot.pt,0.999545,0.000745,99.85,0.71,99.29,0.15
-wget,27.523611307144165,3751.1298828125,.\final_test\graphsage_denoising\checkpoints\graphsage_denoising_checkpoint_wget.pt,0.973584,0.015044,23.3,1.23,23.77,1.7
-trace,93.89286637306213,4845.6328125,.\final_test\graphsage_denoising\checkpoints\graphsage_denoising_checkpoint_trace.pt,0.999653,0.000000,68072.00,923.00,615098.00,14.00

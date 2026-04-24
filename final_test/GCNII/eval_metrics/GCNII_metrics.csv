@@ -1,4 +1,0 @@
-dataset,training_time,training_memory_usage,checkpoint_path,auc,std,tp,fp,tn,fn
-streamspot,77.47944164276123,5252.43701171875,.\final_test\GCNII\checkpoints\GCNII_checkpoint_streamspot.pt,0.999243,0.000776,99.9,1.53,98.47,0.1
-wget,34.28671336174011,6224.87255859375,.\final_test\GCNII\checkpoints\GCNII_checkpoint_wget.pt,0.985824,0.012445,24.83,1.74,23.26,0.17
-trace,155.64704751968384,8487.123046875,.\final_test\GCNII\checkpoints\GCNII_checkpoint_trace.pt,0.999886,0.000000,68073.00,1698.00,614323.00,13.00
