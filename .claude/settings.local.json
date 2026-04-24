@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find data *)",
+      "Bash(python -m py_compile train.py)",
+      "Bash(python -m py_compile eval.py)",
+      "Bash(python -c \"import model.autoencoder_graphsage_denosing; import utils.loaddata; print\\('导入成功'\\)\")"
+    ]
+  }
+}

@@ -34,3 +34,43 @@ results/
 checkpoints/
 
 final_test/
+
+# 大型数据集文件
+data/streamspot/*.json
+data/trace/ta1-trace-e3-official-1*
+data/theia/ta1-theia-e3-official-6*
+data/cadets/ta1-cadets-e3-official*
+data/wget/raw/*.log
+
+# 预处理数据文件（可选，文件较大）
+*.pkl
+
+# 实验目录
+final_test/
+sensitivity_test/
+noiserate_study/
+ablation_study/
+ablation_study_comprehensive/
+lambda_results/
+sensitivity_results/
+experiment_results/
+
+# 模型检查点
+checkpoints/
+
+# 缓存和临时文件
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv
+ENV/
+env.bak/
+venv.bak/
+
+# 日志文件
+*.log
+*.txt
