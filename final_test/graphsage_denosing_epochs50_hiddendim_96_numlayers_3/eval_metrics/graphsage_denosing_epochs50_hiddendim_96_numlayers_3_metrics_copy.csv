@@ -1,0 +1,3 @@
+dataset,training_time,training_memory_usage,checkpoint_path,auc,std,tp,fp,tn,fn,precision,recall,f1,accuracy,fpr
+trace,106.6942195892334,7000.724609375
+

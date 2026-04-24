@@ -1,0 +1,2 @@
+dataset,training_time,training_memory_usage,checkpoint_path,auc,std,tp,fp,tn,fn,precision,recall,f1,accuracy,fpr
+trace,101.64700531959534,4845.6328125,.\final_test\graphsage_denosing_epoch55\checkpoints\graphsage_denosing_epoch55_checkpoint_trace.pt,0.999632,0.000000,68072.00,1003.00,615018.00,14.00,0.985480,0.999794,0.992585,0.998513,0.001628

@@ -1,0 +1,4 @@
+dataset,training_time,training_memory_usage,checkpoint_path,auc,std,tp,fp,tn,fn
+streamspot,69.82803297042847,7630.4052734375,.\final_test\transformer\checkpoints\transformer_checkpoint_streamspot.pt,0.993642,0.006452,97.43,2.1,97.9,2.57
+wget,39.25670528411865,9157.34033203125,.\final_test\transformer\checkpoints\transformer_checkpoint_wget.pt,0.704512,0.050272,20.65,11.37,13.63,4.35
+trace,320.08861684799194,11578.0634765625,.\final_test\transformer\checkpoints\transformer_checkpoint_trace.pt,0.559965,0.000000,68083.00,307667.00,308354.00,3.00

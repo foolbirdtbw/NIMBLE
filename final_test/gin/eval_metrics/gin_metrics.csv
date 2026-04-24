@@ -1,0 +1,4 @@
+dataset,training_time,training_memory_usage,checkpoint_path,auc,std,tp,fp,tn,fn
+streamspot,46.60431623458862,3890.69189453125,.\final_test\gin\checkpoints\gin_checkpoint_streamspot.pt,0.913417,0.029192,98.65,10.61,89.39,1.35
+wget,24.85579490661621,4632.05126953125,.\final_test\gin\checkpoints\gin_checkpoint_wget.pt,0.911632,0.026569,23.19,5.46,19.54,1.81
+trace,97.04641938209534,5915.62646484375,.\final_test\gin\checkpoints\gin_checkpoint_trace.pt,0.606146,0.000000,68080.00,271268.00,344753.00,6.00

@@ -1,0 +1,4 @@
+dataset,training_time,training_memory_usage,checkpoint_path,auc,std,tp,fp,tn,fn
+streamspot,38.88838839530945,3252.9013671875,.\final_test\optimized_magic\checkpoints\optimized_magic_checkpoint_streamspot.pt,0.999684,0.000546,99.96,0.67,99.33,0.04
+wget,19.66113924980164,4338.685546875,.\final_test\optimized_magic\checkpoints\optimized_magic_checkpoint_wget.pt,0.977392,0.015056,23.83,1.62,23.38,1.17
+trace,110.54420971870422,4509.7421875,.\final_test\optimized_magic\checkpoints\optimized_magic_checkpoint_trace.pt,0.999486,0.000000,68073.00,1105.00,614916.00,13.00
