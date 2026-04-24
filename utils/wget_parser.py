@@ -73,8 +73,128 @@ def parse_all_nodes(filename, node_map):
         for line in f:
             pb.update()  # for progress tracking
             parse_nodes(line, node_map)
-    f.close()
     pb.close()
+
+
+# PROV relation type configuration: (json_key, src_field, dst_field)
+RELATION_TYPES = [
+    ("used",            "prov:entity",       "prov:activity"),
+    ("wasGeneratedBy",  "prov:activity",     "prov:entity"),
+    ("wasInformedBy",   "prov:informant",    "prov:informed"),
+    ("wasDerivedFrom",  "prov:usedEntity",   "prov:generatedEntity"),
+    ("wasAssociatedWith", "prov:agent",      "prov:activity"),
+]
+
+
+def _parse_timestamp(ts_str):
+    return time.mktime(datetime.datetime.strptime(ts_str, "%Y:%m:%dT%H:%M:%S").timetuple())
+
+
+def _scan_timestamps(json_object, node_map, smallest_timestamp):
+    """Scan a JSON line for edge timestamps, update smallest_timestamp."""
+    for rel_key, src_field, dst_field in RELATION_TYPES:
+        if rel_key not in json_object:
+            continue
+        rel_dict = json_object[rel_key]
+        for uid in rel_dict:
+            if "prov:type" not in rel_dict[uid]:
+                continue
+            if "cf:date" not in rel_dict[uid]:
+                continue
+            if src_field not in rel_dict[uid]:
+                continue
+            if dst_field not in rel_dict[uid]:
+                continue
+            srcUUID = rel_dict[uid][src_field]
+            dstUUID = rel_dict[uid][dst_field]
+            if srcUUID not in node_map:
+                continue
+            if dstUUID not in node_map:
+                continue
+            ts = _parse_timestamp(rel_dict[uid]["cf:date"])
+            if smallest_timestamp is None or ts < smallest_timestamp:
+                smallest_timestamp = ts
+    return smallest_timestamp
+
+
+def _write_edge(output, srcUUID, dstUUID, srcVal, dstVal, edgetype, timestamp,
+                noencode, stats, jiffies, adjusted_ts, jiffies_val):
+    """Write a single edge to the output file."""
+    if noencode:
+        s, d = srcUUID, dstUUID
+    else:
+        s, d = hashgen([srcUUID]), hashgen([dstUUID])
+    if stats:
+        output.write("{}\t{}\t{}:{}:{}:{}:{}\n".format(
+            s, d, srcVal, dstVal, edgetype, timestamp, adjusted_ts))
+    elif jiffies:
+        output.write("{}\t{}\t{}:{}:{}:{}:{}\n".format(
+            s, d, srcVal, dstVal, edgetype, timestamp, jiffies_val))
+    else:
+        output.write("{}\t{}\t{}:{}:{}:{}\n".format(
+            s, d, srcVal, dstVal, edgetype, timestamp))
+
+
+def _process_edges(json_object, node_map, output, noencode, total_edges, smallest_timestamp):
+    """Process all PROV relation types in a JSON line, write valid edges."""
+    for rel_key, src_field, dst_field in RELATION_TYPES:
+        if rel_key not in json_object:
+            continue
+        rel_dict = json_object[rel_key]
+        for uid in rel_dict:
+            if "prov:type" not in rel_dict[uid]:
+                if CONSOLE_ARGUMENTS.verbose:
+                    logging.debug("edge ({}) record without type: {}".format(rel_key, uid))
+                continue
+            edgetype = rel_key
+            if "cf:id" not in rel_dict[uid]:
+                if CONSOLE_ARGUMENTS.verbose:
+                    logging.debug("edge ({}) record without logical timestamp: {}".format(rel_key, uid))
+                continue
+            timestamp = rel_dict[uid]["cf:id"]
+            if src_field not in rel_dict[uid]:
+                if CONSOLE_ARGUMENTS.verbose:
+                    logging.debug("edge ({}/{}) record without source UUID: {}".format(
+                        rel_dict[uid]["prov:type"], uid))
+                continue
+            if dst_field not in rel_dict[uid]:
+                if CONSOLE_ARGUMENTS.verbose:
+                    logging.debug("edge ({}/{}) record without destination UUID: {}".format(
+                        rel_dict[uid]["prov:type"], uid))
+                continue
+            srcUUID = rel_dict[uid][src_field]
+            dstUUID = rel_dict[uid][dst_field]
+            if srcUUID not in node_map:
+                if CONSOLE_ARGUMENTS.verbose:
+                    logging.debug("edge ({}/{}) record with an unseen srcUUID: {}".format(
+                        rel_dict[uid]["prov:type"], uid))
+                continue
+            srcVal = node_map[srcUUID]
+            if dstUUID not in node_map:
+                if CONSOLE_ARGUMENTS.verbose:
+                    logging.debug("edge ({}/{}) record with an unseen dstUUID: {}".format(
+                        rel_dict[uid]["prov:type"], uid))
+                continue
+            dstVal = node_map[dstUUID]
+            if "cf:date" not in rel_dict[uid]:
+                if CONSOLE_ARGUMENTS.verbose:
+                    logging.debug("edge ({}) record without timestamp: {}".format(rel_key, uid))
+                continue
+            adjusted_ts = None
+            if CONSOLE_ARGUMENTS.stats:
+                ts_str = rel_dict[uid]["cf:date"]
+                ts = _parse_timestamp(ts_str)
+                adjusted_ts = ts - smallest_timestamp
+            if "cf:jiffies" not in rel_dict[uid]:
+                if CONSOLE_ARGUMENTS.verbose:
+                    logging.debug("edge ({}) record without jiffies: {}".format(rel_key, uid))
+                continue
+            jiffies_val = rel_dict[uid]["cf:jiffies"] if CONSOLE_ARGUMENTS.jiffies else None
+            total_edges += 1
+            _write_edge(output, srcUUID, dstUUID, srcVal, dstVal, edgetype, timestamp,
+                        noencode, CONSOLE_ARGUMENTS.stats, CONSOLE_ARGUMENTS.jiffies,
+                        adjusted_ts, jiffies_val)
+    return total_edges
 
 
 def parse_all_edges(inputfile, outputfile, node_map, noencode):
@@ -90,8 +210,6 @@ def parse_all_edges(inputfile, outputfile, node_map, noencode):
         <source_node_id> \t <destination_node_id> \t <hashed_source_type>:<hashed_destination_type>:<hashed_edge_type>:<edge_logical_timestamp>:<timestamp_stats>"""
     total_edges = 0
     smallest_timestamp = None
-    # scan through the entire file to find the smallest timestamp from all the edges.
-    # this step is only needed if we need to add some statistical information.
     if CONSOLE_ARGUMENTS.stats:
         description = '\x1b[6;30;42m[STATUS]\x1b[0m Scanning edges in CamFlow data from {}'.format(inputfile)
         pb = tqdm(desc=description, mininterval=1.0, unit=" recs")
@@ -99,584 +217,18 @@ def parse_all_edges(inputfile, outputfile, node_map, noencode):
             for line in f:
                 pb.update()
                 json_object = json.loads(line)
-
-                if "used" in json_object:
-                    used = json_object["used"]
-                    for uid in used:
-                        if "prov:type" not in used[uid]:
-                            continue
-                        if "cf:date" not in used[uid]:
-                            continue
-                        if "prov:entity" not in used[uid]:
-                            continue
-                        if "prov:activity" not in used[uid]:
-                            continue
-                        srcUUID = used[uid]["prov:entity"]
-                        dstUUID = used[uid]["prov:activity"]
-                        if srcUUID not in node_map:
-                            continue
-                        if dstUUID not in node_map:
-                            continue
-                        timestamp_str = used[uid]["cf:date"]
-                        ts = time.mktime(datetime.datetime.strptime(timestamp_str, "%Y:%m:%dT%H:%M:%S").timetuple())
-                        if smallest_timestamp == None or ts < smallest_timestamp:
-                            smallest_timestamp = ts
-
-                if "wasGeneratedBy" in json_object:
-                    wasGeneratedBy = json_object["wasGeneratedBy"]
-                    for uid in wasGeneratedBy:
-                        if "prov:type" not in wasGeneratedBy[uid]:
-                            continue
-                        if "cf:date" not in wasGeneratedBy[uid]:
-                            continue
-                        if "prov:entity" not in wasGeneratedBy[uid]:
-                            continue
-                        if "prov:activity" not in wasGeneratedBy[uid]:
-                            continue
-                        srcUUID = wasGeneratedBy[uid]["prov:activity"]
-                        dstUUID = wasGeneratedBy[uid]["prov:entity"]
-                        if srcUUID not in node_map:
-                            continue
-                        if dstUUID not in node_map:
-                            continue
-                        timestamp_str = wasGeneratedBy[uid]["cf:date"]
-                        ts = time.mktime(datetime.datetime.strptime(timestamp_str, "%Y:%m:%dT%H:%M:%S").timetuple())
-                        if smallest_timestamp == None or ts < smallest_timestamp:
-                            smallest_timestamp = ts
-
-                if "wasInformedBy" in json_object:
-                    wasInformedBy = json_object["wasInformedBy"]
-                    for uid in wasInformedBy:
-                        if "prov:type" not in wasInformedBy[uid]:
-                            continue
-                        if "cf:date" not in wasInformedBy[uid]:
-                            continue
-                        if "prov:informant" not in wasInformedBy[uid]:
-                            continue
-                        if "prov:informed" not in wasInformedBy[uid]:
-                            continue
-                        srcUUID = wasInformedBy[uid]["prov:informant"]
-                        dstUUID = wasInformedBy[uid]["prov:informed"]
-                        if srcUUID not in node_map:
-                            continue
-                        if dstUUID not in node_map:
-                            continue
-                        timestamp_str = wasInformedBy[uid]["cf:date"]
-                        ts = time.mktime(datetime.datetime.strptime(timestamp_str, "%Y:%m:%dT%H:%M:%S").timetuple())
-                        if smallest_timestamp == None or ts < smallest_timestamp:
-                            smallest_timestamp = ts
-
-                if "wasDerivedFrom" in json_object:
-                    wasDerivedFrom = json_object["wasDerivedFrom"]
-                    for uid in wasDerivedFrom:
-                        if "prov:type" not in wasDerivedFrom[uid]:
-                            continue
-                        if "cf:date" not in wasDerivedFrom[uid]:
-                            continue
-                        if "prov:usedEntity" not in wasDerivedFrom[uid]:
-                            continue
-                        if "prov:generatedEntity" not in wasDerivedFrom[uid]:
-                            continue
-                        srcUUID = wasDerivedFrom[uid]["prov:usedEntity"]
-                        dstUUID = wasDerivedFrom[uid]["prov:generatedEntity"]
-                        if srcUUID not in node_map:
-                            continue
-                        if dstUUID not in node_map:
-                            continue
-                        timestamp_str = wasDerivedFrom[uid]["cf:date"]
-                        ts = time.mktime(datetime.datetime.strptime(timestamp_str, "%Y:%m:%dT%H:%M:%S").timetuple())
-                        if smallest_timestamp == None or ts < smallest_timestamp:
-                            smallest_timestamp = ts
-
-                if "wasAssociatedWith" in json_object:
-                    wasAssociatedWith = json_object["wasAssociatedWith"]
-                    for uid in wasAssociatedWith:
-                        if "prov:type" not in wasAssociatedWith[uid]:
-                            continue
-                        if "cf:date" not in wasAssociatedWith[uid]:
-                            continue
-                        if "prov:agent" not in wasAssociatedWith[uid]:
-                            continue
-                        if "prov:activity" not in wasAssociatedWith[uid]:
-                            continue
-                        srcUUID = wasAssociatedWith[uid]["prov:agent"]
-                        dstUUID = wasAssociatedWith[uid]["prov:activity"]
-                        if srcUUID not in node_map:
-                            continue
-                        if dstUUID not in node_map:
-                            continue
-                        timestamp_str = wasAssociatedWith[uid]["cf:date"]
-                        ts = time.mktime(datetime.datetime.strptime(timestamp_str, "%Y:%m:%dT%H:%M:%S").timetuple())
-                        if smallest_timestamp == None or ts < smallest_timestamp:
-                            smallest_timestamp = ts
-        f.close()
+                smallest_timestamp = _scan_timestamps(json_object, node_map, smallest_timestamp)
         pb.close()
 
-    # we will go through the CamFlow data (again) and output edgelist to a file
-    output = open(outputfile, "w+")
     description = '\x1b[6;30;42m[STATUS]\x1b[0m Parsing edges in CamFlow data from {}'.format(inputfile)
     pb = tqdm(desc=description, mininterval=1.0, unit=" recs")
-    with open(inputfile, 'r') as f:
+    with open(inputfile, 'r') as f, open(outputfile, "w+") as output:
         for line in f:
             pb.update()
             json_object = json.loads(line)
-
-            if "used" in json_object:
-                used = json_object["used"]
-                for uid in used:
-                    if "prov:type" not in used[uid]:
-                        # an edge must have a type; if not,
-                        # we will have to skip the edge. Log
-                        # this issue if verbose is set.
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (used) record without type: {}".format(uid))
-                        continue
-                    else:
-                        edgetype = "used"
-                    # cf:id is used as logical timestamp to order edges
-                    if "cf:id" not in used[uid]:
-                        # an edge must have a logical timestamp;
-                        # if not we will have to skip the edge.
-                        # Log this issue if verbose is set.
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (used) record without logical timestamp: {}".format(uid))
-                        continue
-                    else:
-                        timestamp = used[uid]["cf:id"]
-                    if "prov:entity" not in used[uid]:
-                        # an edge's source node must exist;
-                        # if not, we will have to skip the
-                        # edge. Log this issue if verbose is set.
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug(
-                                "edge (used/{}) record without source UUID: {}".format(used[uid]["prov:type"], uid))
-                        continue
-                    if "prov:activity" not in used[uid]:
-                        # an edge's destination node must exist;
-                        # if not, we will have to skip the edge.
-                        # Log this issue if verbose is set.
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug(
-                                "edge (used/{}) record without destination UUID: {}".format(used[uid]["prov:type"],
-                                                                                            uid))
-                        continue
-                    srcUUID = used[uid]["prov:entity"]
-                    dstUUID = used[uid]["prov:activity"]
-                    # both source and destination node must
-                    # exist in @node_map; if not, we will
-                    # have to skip the edge. Log this issue
-                    # if verbose is set.
-                    if srcUUID not in node_map:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug(
-                                "edge (used/{}) record with an unseen srcUUID: {}".format(used[uid]["prov:type"], uid))
-                        continue
-                    else:
-                        srcVal = node_map[srcUUID]
-                    if dstUUID not in node_map:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug(
-                                "edge (used/{}) record with an unseen dstUUID: {}".format(used[uid]["prov:type"], uid))
-                        continue
-                    else:
-                        dstVal = node_map[dstUUID]
-                    if "cf:date" not in used[uid]:
-                        # an edge must have a timestamp; if
-                        # not, we will have to skip the edge.
-                        # Log this issue if verbose is set.
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (used) record without timestamp: {}".format(uid))
-                        continue
-                    else:
-                        # we only record @adjusted_ts if we need
-                        # to record stats of CamFlow dataset.
-                        if CONSOLE_ARGUMENTS.stats:
-                            ts_str = used[uid]["cf:date"]
-                            ts = time.mktime(datetime.datetime.strptime(ts_str, "%Y:%m:%dT%H:%M:%S").timetuple())
-                            adjusted_ts = ts - smallest_timestamp
-                    if "cf:jiffies" not in used[uid]:
-                        # an edge must have a jiffies timestamp; if
-                        # not, we will have to skip the edge.
-                        # Log this issue if verbose is set.
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (used) record without jiffies: {}".format(uid))
-                        continue
-                    else:
-                        # we only record @jiffies if
-                        # the option is set
-                        if CONSOLE_ARGUMENTS.jiffies:
-                            jiffies = used[uid]["cf:jiffies"]
-                    total_edges += 1
-                    if noencode:
-                        if CONSOLE_ARGUMENTS.stats:
-                            output.write(
-                                "{}\t{}\t{}:{}:{}:{}:{}\n".format(srcUUID, dstUUID, srcVal, dstVal, edgetype, timestamp, adjusted_ts))
-                        elif CONSOLE_ARGUMENTS.jiffies:
-                            output.write(
-                                "{}\t{}\t{}:{}:{}:{}:{}\n".format(srcUUID, dstUUID, srcVal, dstVal, edgetype, timestamp,
-                                                                  jiffies))
-                        else:
-                            output.write(
-                                "{}\t{}\t{}:{}:{}:{}\n".format(srcUUID, dstUUID, srcVal, dstVal, edgetype, timestamp))
-                    else:
-                        if CONSOLE_ARGUMENTS.stats:
-                            output.write(
-                                "{}\t{}\t{}:{}:{}:{}:{}\n".format(hashgen([srcUUID]), hashgen([dstUUID]), srcVal, dstVal, edgetype, timestamp,
-                                                                  adjusted_ts))
-                        elif CONSOLE_ARGUMENTS.jiffies:
-                            output.write(
-                                "{}\t{}\t{}:{}:{}:{}:{}\n".format(hashgen([srcUUID]), hashgen([dstUUID]), srcVal, dstVal, edgetype, timestamp,
-                                                                  jiffies))
-                        else:
-                            output.write(
-                                "{}\t{}\t{}:{}:{}:{}\n".format(hashgen([srcUUID]), hashgen([dstUUID]), srcVal, dstVal, edgetype, timestamp))
-
-            if "wasGeneratedBy" in json_object:
-                wasGeneratedBy = json_object["wasGeneratedBy"]
-                for uid in wasGeneratedBy:
-                    if "prov:type" not in wasGeneratedBy[uid]:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (wasGeneratedBy) record without type: {}".format(uid))
-                        continue
-                    else:
-                        edgetype = "wasGeneratedBy"
-                    if "cf:id" not in wasGeneratedBy[uid]:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (wasGeneratedBy) record without logical timestamp: {}".format(uid))
-                        continue
-                    else:
-                        timestamp = wasGeneratedBy[uid]["cf:id"]
-                    if "prov:entity" not in wasGeneratedBy[uid]:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (wasGeneratedBy/{}) record without source UUID: {}".format(
-                                wasGeneratedBy[uid]["prov:type"], uid))
-                        continue
-                    if "prov:activity" not in wasGeneratedBy[uid]:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (wasGeneratedBy/{}) record without destination UUID: {}".format(
-                                wasGeneratedBy[uid]["prov:type"], uid))
-                        continue
-                    srcUUID = wasGeneratedBy[uid]["prov:activity"]
-                    dstUUID = wasGeneratedBy[uid]["prov:entity"]
-                    if srcUUID not in node_map:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (wasGeneratedBy/{}) record with an unseen srcUUID: {}".format(
-                                wasGeneratedBy[uid]["prov:type"], uid))
-                        continue
-                    else:
-                        srcVal = node_map[srcUUID]
-                    if dstUUID not in node_map:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (wasGeneratedBy/{}) record with an unsen dstUUID: {}".format(
-                                wasGeneratedBy[uid]["prov:type"], uid))
-                        continue
-                    else:
-                        dstVal = node_map[dstUUID]
-                    if "cf:date" not in wasGeneratedBy[uid]:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (wasGeneratedBy) record without timestamp: {}".format(uid))
-                        continue
-                    else:
-                        if CONSOLE_ARGUMENTS.stats:
-                            ts_str = wasGeneratedBy[uid]["cf:date"]
-                            ts = time.mktime(datetime.datetime.strptime(ts_str, "%Y:%m:%dT%H:%M:%S").timetuple())
-                            adjusted_ts = ts - smallest_timestamp
-                    if "cf:jiffies" not in wasGeneratedBy[uid]:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (wasGeneratedBy) record without jiffies: {}".format(uid))
-                        continue
-                    else:
-                        if CONSOLE_ARGUMENTS.jiffies:
-                            jiffies = wasGeneratedBy[uid]["cf:jiffies"]
-                    total_edges += 1
-                    if noencode:
-                        if CONSOLE_ARGUMENTS.stats:
-                            output.write(
-                                "{}\t{}\t{}:{}:{}:{}:{}\n".format(srcUUID, dstUUID, srcVal, dstVal, edgetype, timestamp,
-                                                                  adjusted_ts))
-                        elif CONSOLE_ARGUMENTS.jiffies:
-                            output.write(
-                                "{}\t{}\t{}:{}:{}:{}:{}\n".format(srcUUID, dstUUID, srcVal, dstVal, edgetype, timestamp,
-                                                                  jiffies))
-                        else:
-                            output.write(
-                                "{}\t{}\t{}:{}:{}:{}\n".format(srcUUID, dstUUID, srcVal, dstVal, edgetype, timestamp))
-                    else:
-                        if CONSOLE_ARGUMENTS.stats:
-                            output.write(
-                                "{}\t{}\t{}:{}:{}:{}:{}\n".format(hashgen([srcUUID]), hashgen([dstUUID]), srcVal,
-                                                                  dstVal, edgetype, timestamp,
-                                                                  adjusted_ts))
-                        elif CONSOLE_ARGUMENTS.jiffies:
-                            output.write(
-                                "{}\t{}\t{}:{}:{}:{}:{}\n".format(hashgen([srcUUID]), hashgen([dstUUID]), srcVal,
-                                                                  dstVal, edgetype, timestamp,
-                                                                  jiffies))
-                        else:
-                            output.write(
-                                "{}\t{}\t{}:{}:{}:{}\n".format(hashgen([srcUUID]), hashgen([dstUUID]), srcVal, dstVal,
-                                                               edgetype, timestamp))
-
-            if "wasInformedBy" in json_object:
-                wasInformedBy = json_object["wasInformedBy"]
-                for uid in wasInformedBy:
-                    if "prov:type" not in wasInformedBy[uid]:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (wasInformedBy) record without type: {}".format(uid))
-                        continue
-                    else:
-                        edgetype = "wasInformedBy"
-                    if "cf:id" not in wasInformedBy[uid]:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (wasInformedBy) record without logical timestamp: {}".format(uid))
-                        continue
-                    else:
-                        timestamp = wasInformedBy[uid]["cf:id"]
-                    if "prov:informant" not in wasInformedBy[uid]:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (wasInformedBy/{}) record without source UUID: {}".format(
-                                wasInformedBy[uid]["prov:type"], uid))
-                        continue
-                    if "prov:informed" not in wasInformedBy[uid]:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (wasInformedBy/{}) record without destination UUID: {}".format(
-                                wasInformedBy[uid]["prov:type"], uid))
-                        continue
-                    srcUUID = wasInformedBy[uid]["prov:informant"]
-                    dstUUID = wasInformedBy[uid]["prov:informed"]
-                    if srcUUID not in node_map:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (wasInformedBy/{}) record with an unseen srcUUID: {}".format(
-                                wasInformedBy[uid]["prov:type"], uid))
-                        continue
-                    else:
-                        srcVal = node_map[srcUUID]
-                    if dstUUID not in node_map:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (wasInformedBy/{}) record with an unseen dstUUID: {}".format(
-                                wasInformedBy[uid]["prov:type"], uid))
-                        continue
-                    else:
-                        dstVal = node_map[dstUUID]
-                    if "cf:date" not in wasInformedBy[uid]:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (wasInformedBy) record without timestamp: {}".format(uid))
-                        continue
-                    else:
-                        if CONSOLE_ARGUMENTS.stats:
-                            ts_str = wasInformedBy[uid]["cf:date"]
-                            ts = time.mktime(datetime.datetime.strptime(ts_str, "%Y:%m:%dT%H:%M:%S").timetuple())
-                            adjusted_ts = ts - smallest_timestamp
-                    if "cf:jiffies" not in wasInformedBy[uid]:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (wasInformedBy) record without jiffies: {}".format(uid))
-                        continue
-                    else:
-                        if CONSOLE_ARGUMENTS.jiffies:
-                            jiffies = wasInformedBy[uid]["cf:jiffies"]
-                    total_edges += 1
-                    if noencode:
-                        if CONSOLE_ARGUMENTS.stats:
-                            output.write(
-                                "{}\t{}\t{}:{}:{}:{}:{}\n".format(srcUUID, dstUUID, srcVal, dstVal, edgetype, timestamp,
-                                                                  adjusted_ts))
-                        elif CONSOLE_ARGUMENTS.jiffies:
-                            output.write(
-                                "{}\t{}\t{}:{}:{}:{}:{}\n".format(srcUUID, dstUUID, srcVal, dstVal, edgetype, timestamp,
-                                                                  jiffies))
-                        else:
-                            output.write(
-                                "{}\t{}\t{}:{}:{}:{}\n".format(srcUUID, dstUUID, srcVal, dstVal, edgetype, timestamp))
-                    else:
-                        if CONSOLE_ARGUMENTS.stats:
-                            output.write(
-                                "{}\t{}\t{}:{}:{}:{}:{}\n".format(hashgen([srcUUID]), hashgen([dstUUID]), srcVal,
-                                                                  dstVal, edgetype, timestamp,
-                                                                  adjusted_ts))
-                        elif CONSOLE_ARGUMENTS.jiffies:
-                            output.write(
-                                "{}\t{}\t{}:{}:{}:{}:{}\n".format(hashgen([srcUUID]), hashgen([dstUUID]), srcVal,
-                                                                  dstVal, edgetype, timestamp,
-                                                                  jiffies))
-                        else:
-                            output.write(
-                                "{}\t{}\t{}:{}:{}:{}\n".format(hashgen([srcUUID]), hashgen([dstUUID]), srcVal, dstVal,
-                                                               edgetype, timestamp))
-
-            if "wasDerivedFrom" in json_object:
-                wasDerivedFrom = json_object["wasDerivedFrom"]
-                for uid in wasDerivedFrom:
-                    if "prov:type" not in wasDerivedFrom[uid]:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (wasDerivedFrom) record without type: {}".format(uid))
-                        continue
-                    else:
-                        edgetype = "wasDerivedFrom"
-                    if "cf:id" not in wasDerivedFrom[uid]:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (wasDerivedFrom) record without logical timestamp: {}".format(uid))
-                            continue
-                    else:
-                        timestamp = wasDerivedFrom[uid]["cf:id"]
-                    if "prov:usedEntity" not in wasDerivedFrom[uid]:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (wasDerivedFrom/{}) record without source UUID: {}".format(
-                                wasDerivedFrom[uid]["prov:type"], uid))
-                        continue
-                    if "prov:generatedEntity" not in wasDerivedFrom[uid]:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (wasDerivedFrom/{}) record without destination UUID: {}".format(
-                                wasDerivedFrom[uid]["prov:type"], uid))
-                        continue
-                    srcUUID = wasDerivedFrom[uid]["prov:usedEntity"]
-                    dstUUID = wasDerivedFrom[uid]["prov:generatedEntity"]
-                    if srcUUID not in node_map:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (wasDerivedFrom/{}) record with an unseen srcUUID: {}".format(
-                                wasDerivedFrom[uid]["prov:type"], uid))
-                        continue
-                    else:
-                        srcVal = node_map[srcUUID]
-                    if dstUUID not in node_map:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (wasDerivedFrom/{}) record with an unseen dstUUID: {}".format(
-                                wasDerivedFrom[uid]["prov:type"], uid))
-                        continue
-                    else:
-                        dstVal = node_map[dstUUID]
-                    if "cf:date" not in wasDerivedFrom[uid]:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (wasDerivedFrom) record without timestamp: {}".format(uid))
-                        continue
-                    else:
-                        if CONSOLE_ARGUMENTS.stats:
-                            ts_str = wasDerivedFrom[uid]["cf:date"]
-                            ts = time.mktime(datetime.datetime.strptime(ts_str, "%Y:%m:%dT%H:%M:%S").timetuple())
-                            adjusted_ts = ts - smallest_timestamp
-                    if "cf:jiffies" not in wasDerivedFrom[uid]:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (wasDerivedFrom) record without jiffies: {}".format(uid))
-                        continue
-                    else:
-                        if CONSOLE_ARGUMENTS.jiffies:
-                            jiffies = wasDerivedFrom[uid]["cf:jiffies"]
-                    total_edges += 1
-                    if noencode:
-                        if CONSOLE_ARGUMENTS.stats:
-                            output.write(
-                                "{}\t{}\t{}:{}:{}:{}:{}\n".format(srcUUID, dstUUID, srcVal, dstVal, edgetype, timestamp,
-                                                                  adjusted_ts))
-                        elif CONSOLE_ARGUMENTS.jiffies:
-                            output.write(
-                                "{}\t{}\t{}:{}:{}:{}:{}\n".format(srcUUID, dstUUID, srcVal, dstVal, edgetype, timestamp,
-                                                                  jiffies))
-                        else:
-                            output.write(
-                                "{}\t{}\t{}:{}:{}:{}\n".format(srcUUID, dstUUID, srcVal, dstVal, edgetype, timestamp))
-                    else:
-                        if CONSOLE_ARGUMENTS.stats:
-                            output.write(
-                                "{}\t{}\t{}:{}:{}:{}:{}\n".format(hashgen([srcUUID]), hashgen([dstUUID]), srcVal,
-                                                                  dstVal, edgetype, timestamp,
-                                                                  adjusted_ts))
-                        elif CONSOLE_ARGUMENTS.jiffies:
-                            output.write(
-                                "{}\t{}\t{}:{}:{}:{}:{}\n".format(hashgen([srcUUID]), hashgen([dstUUID]), srcVal,
-                                                                  dstVal, edgetype, timestamp,
-                                                                  jiffies))
-                        else:
-                            output.write(
-                                "{}\t{}\t{}:{}:{}:{}\n".format(hashgen([srcUUID]), hashgen([dstUUID]), srcVal, dstVal,
-                                                               edgetype, timestamp))
-
-            if "wasAssociatedWith" in json_object:
-                wasAssociatedWith = json_object["wasAssociatedWith"]
-                for uid in wasAssociatedWith:
-                    if "prov:type" not in wasAssociatedWith[uid]:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (wasAssociatedWith) record without type: {}".format(uid))
-                        continue
-                    else:
-                        edgetype = "wasAssociatedWith"
-                    if "cf:id" not in wasAssociatedWith[uid]:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (wasAssociatedWith) record without logical timestamp: {}".format(uid))
-                        continue
-                    else:
-                        timestamp = wasAssociatedWith[uid]["cf:id"]
-                    if "prov:agent" not in wasAssociatedWith[uid]:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (wasAssociatedWith/{}) record without source UUID: {}".format(
-                                wasAssociatedWith[uid]["prov:type"], uid))
-                        continue
-                    if "prov:activity" not in wasAssociatedWith[uid]:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (wasAssociatedWith/{}) record without destination UUID: {}".format(
-                                wasAssociatedWith[uid]["prov:type"], uid))
-                        continue
-                    srcUUID = wasAssociatedWith[uid]["prov:agent"]
-                    dstUUID = wasAssociatedWith[uid]["prov:activity"]
-                    if srcUUID not in node_map:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (wasAssociatedWith/{}) record with an unseen srcUUID: {}".format(
-                                wasAssociatedWith[uid]["prov:type"], uid))
-                        continue
-                    else:
-                        srcVal = node_map[srcUUID]
-                    if dstUUID not in node_map:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (wasAssociatedWith/{}) record with an unseen dstUUID: {}".format(
-                                wasAssociatedWith[uid]["prov:type"], uid))
-                        continue
-                    else:
-                        dstVal = node_map[dstUUID]
-                    if "cf:date" not in wasAssociatedWith[uid]:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (wasAssociatedWith) record without timestamp: {}".format(uid))
-                        continue
-                    else:
-                        if CONSOLE_ARGUMENTS.stats:
-                            ts_str = wasAssociatedWith[uid]["cf:date"]
-                            ts = time.mktime(datetime.datetime.strptime(ts_str, "%Y:%m:%dT%H:%M:%S").timetuple())
-                            adjusted_ts = ts - smallest_timestamp
-                    if "cf:jiffies" not in wasAssociatedWith[uid]:
-                        if CONSOLE_ARGUMENTS.verbose:
-                            logging.debug("edge (wasAssociatedWith) record without jiffies: {}".format(uid))
-                        continue
-                    else:
-                        if CONSOLE_ARGUMENTS.jiffies:
-                            jiffies = wasAssociatedWith[uid]["cf:jiffies"]
-                    total_edges += 1
-                    if noencode:
-                        if CONSOLE_ARGUMENTS.stats:
-                            output.write(
-                                "{}\t{}\t{}:{}:{}:{}:{}\n".format(srcUUID, dstUUID, srcVal, dstVal, edgetype, timestamp,
-                                                                  adjusted_ts))
-                        elif CONSOLE_ARGUMENTS.jiffies:
-                            output.write(
-                                "{}\t{}\t{}:{}:{}:{}:{}\n".format(srcUUID, dstUUID, srcVal, dstVal, edgetype, timestamp,
-                                                                  jiffies))
-                        else:
-                            output.write(
-                                "{}\t{}\t{}:{}:{}:{}\n".format(srcUUID, dstUUID, srcVal, dstVal, edgetype, timestamp))
-                    else:
-                        if CONSOLE_ARGUMENTS.stats:
-                            output.write(
-                                "{}\t{}\t{}:{}:{}:{}:{}\n".format(hashgen([srcUUID]), hashgen([dstUUID]), srcVal,
-                                                                  dstVal, edgetype, timestamp,
-                                                                  adjusted_ts))
-                        elif CONSOLE_ARGUMENTS.jiffies:
-                            output.write(
-                                "{}\t{}\t{}:{}:{}:{}:{}\n".format(hashgen([srcUUID]), hashgen([dstUUID]), srcVal,
-                                                                  dstVal, edgetype, timestamp,
-                                                                  jiffies))
-                        else:
-                            output.write(
-                                "{}\t{}\t{}:{}:{}:{}\n".format(hashgen([srcUUID]), hashgen([dstUUID]), srcVal, dstVal,
-                                                               edgetype, timestamp))
-    f.close()
-    output.close()
-    pb.close()
+            total_edges = _process_edges(json_object, node_map, output, noencode,
+                                         total_edges, smallest_timestamp)
+        pb.close()
     return total_edges
 
 def read_single_graph(file_name, threshold):
@@ -701,7 +253,6 @@ def read_single_graph(file_name, threshold):
                 edge_cnt += 1
             except:
                 print("{}".format(line))
-    f.close()
     graph.sort(key=lambda e: e[5])
     if len(graph) <= threshold:
         return graph
@@ -801,8 +352,8 @@ if __name__ == "__main__":
                                       args.noencode)
         if args.stats:
             total_nodes = len(node_map)
-            stats = open(args.stats_file + '/{}.log'.format(cnt), "a+")
-            stats.write("{},{},{}\n".format(args.input + '/{}'.format(fname), total_nodes, total_edges))
+            with open(args.stats_file + '/{}.log'.format(cnt), "a+") as stats:
+                stats.write("{},{},{}\n".format(args.input + '/{}'.format(fname), total_nodes, total_edges))
 
     bidirection = False
     threshold = 10000000 # infinity

@@ -31,3 +31,5 @@ cadets.txt
 .vscode/
 results/
 checkpoints/
+.idea/
+.pytest_cache/

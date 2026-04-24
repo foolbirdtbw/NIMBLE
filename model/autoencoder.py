@@ -7,7 +7,6 @@ import torch
 import torch.nn as nn
 import dgl
 import random
-from .pna import PNA
 
 def build_model(args):
     num_hidden = args.num_hidden

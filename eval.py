@@ -6,7 +6,7 @@ from utils.poolers import Pooling
 from utils.utils import set_random_seed
 import numpy as np
 from model.eval import batch_level_evaluation, evaluate_entity_level_using_knn
-from utils.config import build_args
+from utils.config import build_args, get_dataset_defaults
 warnings.filterwarnings('ignore')
 
 
@@ -14,12 +14,11 @@ def main(main_args):
     device = main_args.device if main_args.device >= 0 else "cpu"
     device = torch.device(device)
     dataset_name = main_args.dataset
-    if dataset_name in ['streamspot', 'wget']:
-        main_args.num_hidden = 256
-        main_args.num_layers = 4
-    else:
-        main_args.num_hidden = 64
-        main_args.num_layers = 3
+    defaults = get_dataset_defaults(dataset_name)
+    if not hasattr(main_args, 'num_hidden') or main_args.num_hidden is None:
+        main_args.num_hidden = defaults['num_hidden']
+    if not hasattr(main_args, 'num_layers') or main_args.num_layers is None:
+        main_args.num_layers = defaults['num_layers']
     set_random_seed(0)
 
     if dataset_name == 'streamspot' or dataset_name == 'wget':
@@ -87,5 +86,4 @@ def main(main_args):
 
 if __name__ == '__main__':
     args = build_args()
-    args.dataset = 'trace'
     main(args)

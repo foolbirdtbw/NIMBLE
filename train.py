@@ -9,7 +9,7 @@ from torch.utils.data.sampler import SubsetRandomSampler
 from dgl.dataloading import GraphDataLoader
 from model.train import batch_level_train
 from utils.utils import set_random_seed, create_optimizer
-from utils.config import build_args
+from utils.config import build_args, get_dataset_defaults
 warnings.filterwarnings('ignore')
 
 
@@ -24,25 +24,17 @@ def extract_dataloaders(entries, batch_size):
 def main(main_args):
     device = main_args.device if main_args.device >= 0 else "cpu"
     dataset_name = main_args.dataset
-    if dataset_name == 'streamspot':
-        main_args.num_hidden = 256
-        main_args.max_epoch = 5
-        main_args.num_layers = 4
-    elif dataset_name == 'wget':
-        main_args.num_hidden = 256
-        main_args.max_epoch = 2
-        main_args.num_layers = 4
-    else:
-        main_args.num_hidden = 64
-        main_args.max_epoch = 50
-        main_args.num_layers = 3
+    defaults = get_dataset_defaults(dataset_name)
+    if not hasattr(main_args, 'num_hidden') or main_args.num_hidden is None:
+        main_args.num_hidden = defaults['num_hidden']
+    if not hasattr(main_args, 'max_epoch') or main_args.max_epoch is None:
+        main_args.max_epoch = defaults['max_epoch']
+    if not hasattr(main_args, 'num_layers') or main_args.num_layers is None:
+        main_args.num_layers = defaults['num_layers']
+    batch_size = defaults['batch_size']
     set_random_seed(0)
 
     if dataset_name == 'streamspot' or dataset_name == 'wget':
-        if dataset_name == 'streamspot':
-            batch_size = 12
-        else:
-            batch_size = 1
         dataset = load_batch_level_dataset(dataset_name)
         n_node_feat = dataset['n_feat']
         n_edge_feat = dataset['e_feat']
@@ -88,5 +80,4 @@ def main(main_args):
 
 if __name__ == '__main__':
     args = build_args()
-    args.dataset = 'trace'
     main(args)

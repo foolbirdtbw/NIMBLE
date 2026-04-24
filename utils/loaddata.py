@@ -22,11 +22,12 @@ class StreamspotDataset(dgl.data.DGLDataset):
             print('Loading {} dataset...'.format(name))
             for i in tqdm(range(num_graphs)):
                 idx = i
-                g = dgl.from_networkx(
-                    nx.node_link_graph(json.load(open('{}/{}.json'.format(path, str(idx + 1))))),
-                    node_attrs=['type'],
-                    edge_attrs=['type']
-                )
+                with open('{}/{}.json'.format(path, str(idx + 1)), 'r') as f:
+                    g = dgl.from_networkx(
+                        nx.node_link_graph(json.load(f)),
+                        node_attrs=['type'],
+                        edge_attrs=['type']
+                    )
                 self.graphs.append(g)
                 if 300 <= idx <= 399:
                     self.labels.append(1)
@@ -56,11 +57,12 @@ class WgetDataset(dgl.data.DGLDataset):
             print('Loading {} dataset...'.format(name))
             for i in tqdm(range(num_graphs)):
                 idx = i
-                g = dgl.from_networkx(
-                    nx.node_link_graph(json.load(open('{}/{}.json'.format(path, str(idx))))),
-                    node_attrs=['type'],
-                    edge_attrs=['type']
-                )
+                with open('{}/{}.json'.format(path, str(idx)), 'r') as f:
+                    g = dgl.from_networkx(
+                        nx.node_link_graph(json.load(f)),
+                        node_attrs=['type'],
+                        edge_attrs=['type']
+                    )
                 self.graphs.append(g)
                 if 0 <= idx <= 24:
                     self.labels.append(1)
@@ -81,18 +83,22 @@ def load_rawdata(name):
         path = './data/streamspot'
         if os.path.exists(path + '/graphs.pkl'):
             print('Loading processed {} dataset...'.format(name))
-            raw_data = pkl.load(open(path + '/graphs.pkl', 'rb'))
+            with open(path + '/graphs.pkl', 'rb') as f:
+                raw_data = pkl.load(f)
         else:
             raw_data = StreamspotDataset(name)
-            pkl.dump(raw_data, open(path + '/graphs.pkl', 'wb'))
+            with open(path + '/graphs.pkl', 'wb') as f:
+                pkl.dump(raw_data, f)
     elif name == 'wget':
         path = './data/wget'
         if os.path.exists(path + '/graphs.pkl'):
             print('Loading processed {} dataset...'.format(name))
-            raw_data = pkl.load(open(path + '/graphs.pkl', 'rb'))
+            with open(path + '/graphs.pkl', 'rb') as f:
+                raw_data = pkl.load(f)
         else:
             raw_data = WgetDataset(name)
-            pkl.dump(raw_data, open(path + '/graphs.pkl', 'wb'))
+            with open(path + '/graphs.pkl', 'wb') as f:
+                pkl.dump(raw_data, f)
     else:
         raise NotImplementedError
     return raw_data
@@ -133,18 +139,21 @@ def preload_entity_level_dataset(path):
         pass
     else:
         print('transforming')
-        train_gs = [dgl.from_networkx(
-            nx.node_link_graph(g),
-            node_attrs=['type'],
-            edge_attrs=['type']
-        ) for g in pkl.load(open(path + '/train.pkl', 'rb'))]
+        with open(path + '/train.pkl', 'rb') as f:
+            train_gs = [dgl.from_networkx(
+                nx.node_link_graph(g),
+                node_attrs=['type'],
+                edge_attrs=['type']
+            ) for g in pkl.load(f)]
         print('transforming')
-        test_gs = [dgl.from_networkx(
-            nx.node_link_graph(g),
-            node_attrs=['type'],
-            edge_attrs=['type']
-        ) for g in pkl.load(open(path + '/test.pkl', 'rb'))]
-        malicious = pkl.load(open(path + '/malicious.pkl', 'rb'))
+        with open(path + '/test.pkl', 'rb') as f:
+            test_gs = [dgl.from_networkx(
+                nx.node_link_graph(g),
+                node_attrs=['type'],
+                edge_attrs=['type']
+            ) for g in pkl.load(f)]
+        with open(path + '/malicious.pkl', 'rb') as f:
+            malicious = pkl.load(f)
 
         node_feature_dim = 0
         for g in train_gs:
