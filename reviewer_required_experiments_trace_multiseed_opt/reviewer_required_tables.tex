@@ -1,0 +1,43 @@
+% trace_multiseed_summary.csv
+\begin{tabular}{lrr}
+\toprule
+metric & mean & std \\
+\midrule
+auc & 0.9919 & 0.0025 \\
+precision & 0.9320 & 0.0204 \\
+recall & 0.9998 & 0.0001 \\
+f1 & 0.9646 & 0.0108 \\
+fpr & 0.0081 & 0.0025 \\
+\bottomrule
+\end{tabular}
+
+
+% bootstrap_vs_cited_magic_summary.csv
+\begin{tabular}{lrlrrr}
+\toprule
+dataset & seed & metric & mean & ci_low & ci_high \\
+\midrule
+trace & 0 & f1 & 0.9568 & 0.9556 & 0.9577 \\
+trace & 0 & fpr & 0.0100 & 0.0097 & 0.0102 \\
+trace & 0 & f1_minus_magic_cited & -0.0342 & -0.0354 & -0.0333 \\
+trace & 0 & fpr_minus_magic_cited & 0.0086 & 0.0083 & 0.0088 \\
+trace & 1 & f1 & 0.9825 & 0.9817 & 0.9830 \\
+trace & 1 & fpr & 0.0039 & 0.0038 & 0.0041 \\
+trace & 1 & f1_minus_magic_cited & -0.0085 & -0.0093 & -0.0080 \\
+trace & 1 & fpr_minus_magic_cited & 0.0025 & 0.0024 & 0.0027 \\
+trace & 2 & f1 & 0.9597 & 0.9585 & 0.9608 \\
+trace & 2 & fpr & 0.0093 & 0.0090 & 0.0095 \\
+trace & 2 & f1_minus_magic_cited & -0.0313 & -0.0325 & -0.0302 \\
+trace & 2 & fpr_minus_magic_cited & 0.0079 & 0.0076 & 0.0081 \\
+trace & 3 & f1 & 0.9570 & 0.9560 & 0.9580 \\
+trace & 3 & fpr & 0.0099 & 0.0096 & 0.0101 \\
+trace & 3 & f1_minus_magic_cited & -0.0340 & -0.0350 & -0.0330 \\
+trace & 3 & fpr_minus_magic_cited & 0.0085 & 0.0082 & 0.0087 \\
+trace & 4 & f1 & 0.9672 & 0.9663 & 0.9681 \\
+trace & 4 & fpr & 0.0075 & 0.0073 & 0.0077 \\
+trace & 4 & f1_minus_magic_cited & -0.0238 & -0.0247 & -0.0229 \\
+trace & 4 & fpr_minus_magic_cited & 0.0061 & 0.0059 & 0.0063 \\
+\bottomrule
+\end{tabular}
+
+

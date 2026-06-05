@@ -37,7 +37,7 @@ def main(main_args):
         set_default(main_args, 'graphsage_rep_mode', 'concat')
     elif dataset_name == 'wget':
         set_default(main_args, 'num_hidden', 256)
-        set_default(main_args, 'max_epoch', 2)
+        set_default(main_args, 'max_epoch', 5)
         set_default(main_args, 'num_layers', 4)
         set_default(main_args, 'graphsage_rep_mode', 'concat')
     elif dataset_name == 'trace':

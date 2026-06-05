@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c ' *)",
+      "Bash(python -u eval_sequence.py --dataset cadets)",
+      "Bash(python -u train_sequence.py --dataset cadets --temporal --window_size 3 --lambda_temporal 0.5 --max_epoch 10)",
+      "Bash(python -u eval_sequence.py --dataset cadets --temporal)",
+      "Bash(python -u eval_sequence.py --dataset cadets --temporal --ablation full)",
+      "Bash(python trace_parser.py --dataset theia)",
+      "Bash(conda run *)",
+      "WebSearch",
+      "Bash(git checkout *)",
+      "Bash(xelatex -interaction=nonstopmode paper.tex)"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "datasets": [
+    "streamspot"
+  ],
+  "variants": [
+    "full",
+    "no_denoising"
+  ],
+  "seeds": "0",
+  "device": 0,
+  "out_dir": "macro_ablation_5seed_dryrun",
+  "edge_recon": false,
+  "force_train": false
+}

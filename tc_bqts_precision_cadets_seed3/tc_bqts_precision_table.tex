@@ -1,0 +1,16 @@
+\begin{tabular}{llllllll}
+\toprule
+Dataset & Threshold & iForest & AUC & Precision & Recall & F1 & FPR \\
+\midrule
+cadets & label-tuned upper bound & 500, max_samples=1.0 & 96.30 $\pm$ 0.30 & 50.21 $\pm$ 2.15 & 99.81 $\pm$ 0.02 & 66.79 $\pm$ 1.87 & 3.70 $\pm$ 0.30 \\
+cadets & label-tuned upper bound & 500, max_samples=0.5 & 96.27 $\pm$ 0.44 & 50.10 $\pm$ 2.97 & 99.81 $\pm$ 0.02 & 66.67 $\pm$ 2.64 & 3.73 $\pm$ 0.44 \\
+cadets & benign-q0.99 & 500, max_samples=1.0 & 96.30 $\pm$ 0.30 & 46.75 $\pm$ 0.57 & 99.82 $\pm$ 0.00 & 63.67 $\pm$ 0.53 & 4.24 $\pm$ 0.10 \\
+cadets & benign-q0.99 & 500, max_samples=0.5 & 96.27 $\pm$ 0.44 & 38.08 $\pm$ 21.15 & 79.90 $\pm$ 44.52 & 51.57 $\pm$ 28.69 & 4.10 $\pm$ 0.05 \\
+cadets & benign-q0.975 & 500, max_samples=0.5 & 96.27 $\pm$ 0.44 & 32.43 $\pm$ 0.11 & 99.92 $\pm$ 0.01 & 48.97 $\pm$ 0.12 & 7.77 $\pm$ 0.04 \\
+cadets & benign-q0.975 & 500, max_samples=1.0 & 96.30 $\pm$ 0.30 & 30.05 $\pm$ 1.31 & 99.94 $\pm$ 0.01 & 46.19 $\pm$ 1.55 & 8.70 $\pm$ 0.53 \\
+cadets & benign-q0.95 & 500, max_samples=0.5 & 96.27 $\pm$ 0.44 & 20.40 $\pm$ 3.55 & 99.99 $\pm$ 0.00 & 33.77 $\pm$ 5.10 & 15.14 $\pm$ 4.24 \\
+cadets & benign-q0.95 & 500, max_samples=1.0 & 96.30 $\pm$ 0.30 & 14.35 $\pm$ 2.40 & 99.99 $\pm$ 0.00 & 25.05 $\pm$ 3.59 & 22.76 $\pm$ 3.79 \\
+cadets & benign-q0.995 & 500, max_samples=0.5 & 96.27 $\pm$ 0.44 & 0.98 $\pm$ 0.41 & 0.21 $\pm$ 0.01 & 0.33 $\pm$ 0.05 & 1.11 $\pm$ 1.00 \\
+cadets & benign-q0.995 & 500, max_samples=1.0 & 96.30 $\pm$ 0.30 & 0.28 $\pm$ 0.01 & 0.22 $\pm$ 0.01 & 0.25 $\pm$ 0.01 & 2.85 $\pm$ 0.03 \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,455 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{longtable}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue, urlcolor=blue}
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{0pt}
+
+\definecolor{revgreen}{RGB}{0,120,0}
+
+\newcommand{\comment}[2]{%
+  \vspace{8pt}
+  \noindent\textbf{#1 Comments:} \textit{#2}\par
+}
+\newcommand{\response}{\noindent\textbf{Response:} }
+\newcommand{\revtitle}[1]{\vspace{4pt}\noindent\textbf{\textcolor{revgreen}{#1}}\par}
+\newenvironment{revision}{\begingroup\color{revgreen}\small}{\par\endgroup}
+\newcommand{\divider}{\vspace{6pt}\noindent\rule{\linewidth}{0.4pt}\vspace{6pt}}
+
+\newcommand{\manuscriptid}{COSE-D-26-01825}
+\newcommand{\papertitle}{NIMBLE: A Modular Self-Supervised GraphSAGE Framework for Deployable Provenance Anomaly Detection}
+
+\setlist[itemize]{leftmargin=1.5em}
+\setlist[enumerate]{leftmargin=1.5em}
+
+\title{\textbf{Response to Reviewer Comments}\\[4pt]
+\large \papertitle}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Manuscript:} \manuscriptid\\
+\textbf{Journal:} Computers \& Security\\
+\textbf{Decision:} Major Revision
+
+\vspace{8pt}
+\noindent Dear Editors and Reviewers:
+
+Thank you for your letter and for the reviewers' constructive comments concerning our manuscript entitled ``\papertitle''. These comments are valuable and helpful for improving the clarity, rigor, and reproducibility of our work. We have studied the comments carefully and revised the manuscript accordingly.
+
+The main corrections in the paper and the responses to the reviewers' comments are as follows. The reviewer comments are quoted first, our responses are in black, and the manuscript revisions are shown in green.
+
+\begin{enumerate}
+    \item \textbf{Reframed contribution and deployment protocol.} We revised the title, abstract, introduction, and conclusion to present NIMBLE as a modular, auditable provenance-anomaly framework rather than as a universal accuracy replacement for prior graph-pretraining systems. BQTS is now the deployment-threshold rule and uses benign training/validation data only; label-tuned rows are labeled as upper-bound benchmark references for comparability with prior reports. We also added an exploratory Wget BQTS stress sweep to diagnose the weak default Wget BQTS row without presenting that post hoc sweep as the default deployment result.
+    \item \textbf{Statistical rigor and methodological transparency.} We replaced earlier single favorable NIMBLE rows with five-training-seed estimates, added bootstrap transparency checks where paired baseline predictions were unavailable, and reported downstream iForest settings and threshold-selection details.
+    \item \textbf{Delta over MAGIC and component boundaries.} We added a component-wise MAGIC/NIMBLE design table and a new matched-compute MAGIC-style ablation using the shared codebase, seed set, training budget, pooling granularity, and iForest/KNN detector choices. We also revised the manuscript to state that GraphSAGE is the dominant representation contributor, while denoising and edge reconstruction are dataset-dependent regularizers rather than universally beneficial components.
+    \item \textbf{Reproducibility and presentation.} We corrected F1-score inconsistencies, revised table captions, redesigned crowded sensitivity figures as enlarged supplementary panels, prepared a blind-review manuscript version, and provide both a supplementary artifact and an anonymous repository mirror for reviewer inspection.
+\end{enumerate}
+
+\divider
+
+\section*{Response to Reviewer 1}
+
+We thank Reviewer \#1 for the technically detailed review. The comments helped us calibrate the contribution more precisely and improve the transparency of the experimental discussion.
+
+\comment{Recommendation.}{Major Revision}
+
+We acknowledge the recommendation and address each point below.
+
+\subsection*{Major Concerns}
+
+\comment{R1.1 -- Label leakage in hyperparameter selection.}{Section 5.1 states that attack labels are reserved for final evaluation, but Section 5.4.1 varies hyperparameters against dataset-specific defaults. The pooling strategy also differs per dataset. Either demonstrate a truly label-free selection protocol or substantially soften the ``label-free'' framing.}
+
+\response We agree that the original manuscript did not make the deployment protocol clear enough. We have therefore revised this point in two ways. First, the revised manuscript now presents benign-quantile threshold selection (BQTS) as an explicit deployment-style thresholding protocol: after trusted benign logs are collected, the encoder, downstream detector, and threshold can be determined without attack examples or attack labels. Second, we distinguish that strict deployment protocol from the label-aware public-benchmark reporting protocol. Hyperparameter sensitivity analyses and label-tuned precision-recall thresholds are retained only as retrospective benchmark analyses and upper-bound references, not as the deployment rule.
+
+To make BQTS auditable, the revised manuscript spells out the protocol as an algorithm: split benign samples into training/validation/test portions, fit the encoder and iForest only on benign training data, compute the threshold only from held-out benign validation scores, freeze that threshold, and evaluate once on held-out benign test samples plus attack samples. No attack samples or attack labels are used before the final evaluation step. The revised manuscript also states the operational reason for the quantile choices: $q=0.95$ corresponds to an approximate 5\% benign-alert tolerance for StreamSpot/Wget, while the high-volume DARPA E3 Trace node-level setting pre-specifies a stricter $q=0.9975$ threshold, corresponding to an approximate 0.25\% benign validation alert budget. To check that this Trace value was not a single subsample artifact, we also repeated the Trace BQTS check with a larger benign detector-fitting subsample and observed a similar precision--recall trade-off.
+
+After observing that the pre-specified Wget benign-q0.95 row was unstable, we added an explicitly labeled exploratory Wget BQTS stress sweep. In that sweep, each candidate still selects its threshold only from held-out benign validation scores, but the final candidate comparison is post hoc. We therefore report it as a robustness diagnostic rather than as the default BQTS deployment result. The stress sweep is used only to diagnose configuration sensitivity: alternative pooling, corruption, preprocessing, and iForest settings materially change the measured Wget BQTS outcome. This supports our revised interpretation that Wget is configuration-sensitive rather than intrinsically inseparable, while preserving the distinction between strict pre-specified BQTS and post hoc robustness analysis.
+
+\revtitle{Revision in manuscript: corresponding revised locations}
+\begin{revision}
+\begin{itemize}
+    \item \textbf{Title, Abstract, and Introduction:} We now make BQTS and modularity part of the main story: NIMBLE fits representations and the downstream detector on benign training data, sets the deployment threshold from held-out benign validation scores, and reports label-tuned thresholds only as public-benchmark upper-bound references.
+    \item \textbf{Abstract, Section 5.1, and the BQTS results table:} We explicitly label the two reporting protocols. Rows marked \textbf{benign-q} correspond to strict BQTS deployment thresholding, whereas rows marked \textbf{label-tuned upper bound} use precision-recall-curve thresholds only for retrospective benchmark comparability.
+    \item \textbf{Section 5.1:} We explicitly state that hyperparameter sensitivity analyses and label-tuned final benchmark metrics use labeled evaluation data retrospectively and should not be interpreted as the deployment thresholding protocol.
+    \item \textbf{Section 5.1:} We added Algorithm BQTS to specify the strict benign-only threshold protocol: benign train/validation/test splitting, iForest fitting on benign training embeddings, threshold selection from held-out benign validation scores, and one-shot blind evaluation on held-out benign test samples plus attacks.
+    \item \textbf{Section 5.1:} We moved the BQTS results into the main experimental narrative. The BQTS table now reports strict deployment-threshold results first, followed by label-tuned upper-bound reference rows. StreamSpot loses little F1 under a benign-q0.95 threshold (98.21 $\pm$ 0.96\% vs. 98.43 $\pm$ 0.41\% label-tuned within the same BQTS experiment), and the pre-specified Trace benign-alert-budget setting reaches 98.00 $\pm$ 0.18\% F1 with 96.09 $\pm$ 0.34\% precision and 99.98 $\pm$ 0.00\% recall. Wget remains unstable under BQTS because its benign validation pool is small, and we now state this as a deployment-threshold limitation rather than hiding it behind label-tuned metrics.
+    \item \textbf{Section 5.1:} We added an exploratory Wget BQTS stress-sweep table. It shows that the weak Wget benign-q0.95 row is not an intrinsic failure of the representation, but we explicitly label the sweep as post hoc candidate analysis rather than as the default deployment protocol.
+    \item \textbf{Section 5.4:} We present hyperparameter results as representative sensitivity analyses, not as a validated deployment-time selection rule.
+\end{itemize}
+\end{revision}
+
+This revision keeps the operationally meaningful claim that representation fitting, detector fitting, and BQTS threshold selection can be performed from trusted benign logs without attack labels, while removing the stronger implication that all hyperparameter sensitivity analyses or cross-paper benchmark comparisons are label-free.
+
+\comment{R1.2 -- Gaussian noise on one-hot categorical features.}{The core design adds Gaussian noise to one-hot type vectors. Please add an ablation: Gaussian noise vs. attribute masking vs. no corruption, same architecture.}
+
+\response We agree that a direct Gaussian-noise vs. discrete-masking ablation is needed to calibrate this design choice. We therefore added controlled ablations comparing Gaussian corruption, mask-token replacement, and no corruption under the same GraphSAGE+iForest pipeline. In addition to the StreamSpot/Wget corruption-pooling ablation, we now add a DARPA E3 Trace corruption ablation over five training seeds. The revised interpretation is not that Gaussian corruption is universally optimal; rather, Gaussian corruption is a simple continuous corruption mechanism that is compatible with one-hot feature encodings and the SCE reconstruction objective, while mask-token corruption remains a competitive alternative under some pooling settings. The new Trace experiment is favorable to Gaussian corruption: Gaussian obtains the highest mean F1 (79.35 $\pm$ 7.34\%) and lowest mean FPR (5.95 $\pm$ 2.74\%) among Gaussian, mask-token, and no-corruption variants under that protocol.
+
+\revtitle{Revision in manuscript: corresponding revised locations}
+\begin{revision}
+\begin{itemize}
+    \item \textbf{Section 4.2.1:} We now state that Gaussian noise is applied to continuous one-hot encodings rather than to the discrete label space itself.
+    \item \textbf{Section 4.2.1:} We add the rationale that continuous corruption is compatible with the SCE reconstruction objective and encourages the encoder to use graph context when recovering corrupted node-type encodings.
+    \item \textbf{Section 5.3, the reviewer-ablation figure, and Supplementary Figure S4:} We report the new ablation over five seeds on StreamSpot and Wget. The results show that corruption effects are dataset- and pooling-dependent. Accordingly, we use this experiment to calibrate the Gaussian-corruption design choice as a practical continuous-noise regularizer rather than to claim that it universally outperforms discrete masking.
+    \item \textbf{Section 5.3:} We added a DARPA E3 Trace corruption-mode table. In this entity-level setting, Gaussian outperforms mask-token and no-corruption variants in five-seed mean F1 and FPR, which supports Gaussian corruption as a deliberate default for the Trace-style APT setting.
+\end{itemize}
+\end{revision}
+
+\comment{R1.3 -- Novelty and delta over MAGIC.}{MAGIC already performs self-supervised masked graph representation learning on the same three benchmarks. Please better isolate the delta over MAGIC and add a component-wise comparison and matched-compute ablation.}
+
+\response We agree that the contribution should be positioned as an extension and recombination of masked/denoising graph-pretraining ideas rather than as an entirely independent paradigm. We therefore revised the title and main narrative to emphasize NIMBLE as a modular self-supervised GraphSAGE framework for deployable provenance anomaly detection. The positive contribution is the separation of representation learning, anomaly scoring, threshold selection, and component-level diagnosis: NIMBLE combines configurable feature corruption, GraphSAGE-based representation learning, optional structure reconstruction, decoupled iForest scoring, and BQTS deployment thresholding in a reproducible pipeline. This gives a batch-memory-efficient and auditable alternative with competitive repeated-run performance while avoiding the need to present the method as a wholly new paradigm or as universally superior to MAGIC.
+
+We also agree that a matched-compute comparison is important. We therefore added a new matched-compute MAGIC-style ablation using the MAGIC-derived modules available in our codebase and reviewer artifact: \texttt{autoencoder.py}, \texttt{gat.py}/GCNII encoder utilities, and the shared \texttt{train.py} training path. In this experiment, the MAGIC-style rows use mask-token corruption, a GCNII encoder, and attribute-plus-edge reconstruction; the NIMBLE rows use Gaussian feature corruption, GraphSAGE, and attribute denoising plus weighted edge reconstruction. Both representations are trained on the same datasets, train/test splits, seed set, hidden dimensions, epoch budgets, and pooling granularities, and are then evaluated with the same downstream detector choices (iForest and KNN). We describe the result as a ``MAGIC-style'' matched-compute ablation rather than a full reproduction of the published MAGIC system, because we still do not claim access to the authors' exact private run artifacts or per-instance predictions.
+
+The new ablation gives a more concrete answer to the novelty question. On StreamSpot, both representations are close to saturated. On Wget, NIMBLE is comparable to the MAGIC-style representation under matched compute (iForest F1: 84.50 $\pm$ 4.81\% vs. 83.03 $\pm$ 2.80\%; KNN F1: 92.66 $\pm$ 2.56\% vs. 92.35 $\pm$ 1.98\%). On DARPA E3 Trace, NIMBLE+iForest improves over the MAGIC-style+iForest row (99.22 $\pm$ 0.21\% vs. 96.59 $\pm$ 2.41\% F1; 0.17 $\pm$ 0.05\% vs. 0.79 $\pm$ 0.58\% FPR), while MAGIC-style+KNN remains slightly higher than NIMBLE+KNN. We now state the practical operating regime directly: when deployment favors a decoupled iForest scorer, explicit benign-validation thresholding, and node-level provenance detection, NIMBLE's GraphSAGE representation is more compatible with the lightweight scorer than the MAGIC-style GCNII representation under matched compute.
+
+\revtitle{Revision in manuscript: corresponding revised locations}
+\begin{revision}
+\begin{itemize}
+    \item \textbf{Related Work:} We now position NIMBLE relative to MAGIC more carefully, emphasizing the difference between continuous feature corruption, GraphSAGE encoding, optional edge reconstruction, and decoupled iForest scoring.
+    \item \textbf{Title, Introduction, and contribution statements:} We changed the title and contribution list to foreground modularity, deployment thresholding, and component-level evidence instead of making denoising/autoencoding appear to be the sole contribution.
+    \item \textbf{Section 5.1:} We added a component-wise design comparison table between MAGIC and NIMBLE, covering the pretext signal, corruption mechanism, encoder role, structure objective, pooling/readout, downstream scorer, and revision evidence.
+    \item \textbf{Section 5.2:} We added a matched-compute MAGIC-style ablation across StreamSpot, Wget, and DARPA E3 Trace, with five seeds, shared model dimensions/epoch budgets, shared pooling granularity, and shared iForest/KNN detector choices.
+    \item \textbf{Section 5.3:} We replaced the earlier single-run macro-architecture ablation with a five-training-seed ablation on StreamSpot, Wget, and DARPA E3 Trace, isolating the contribution of GraphSAGE and denoising under a common no-edge protocol.
+\end{itemize}
+\end{revision}
+
+The revised text therefore frames the delta over MAGIC as a set of architectural and deployment choices whose combined behavior is now evaluated both through NIMBLE-side component ablations and through the new matched-compute MAGIC-style ablation. The key contribution we retain is practical rather than absolute: NIMBLE separates graph representation learning from downstream anomaly scoring, supports benign-fitted training and BQTS thresholding, exposes component-level trade-offs through repeated ablations, and identifies Trace-style node-level iForest scoring as the clearest setting where the GraphSAGE-based representation improves over the inherited masked-autoencoder path under a shared experimental budget.
+
+\comment{R1.4 -- Weak statistical reporting.}{No seeds, confidence intervals, or variance across runs are reported. Small differences on Wget and DARPA E3 are not defensible without multiple-seed means and ideally significance tests.}
+
+\response We agree. In addition to softening small-margin claims, we replaced the NIMBLE rows in the main comparison table with five-training-seed means under the revised default-configuration check rather than retaining earlier single favorable runs as primary numbers. We also report five-seed mean$\pm$standard deviation for the macro-architecture ablation, the new StreamSpot/Wget corruption-pooling ablation, Trace corruption, edge-reconstruction on/off, and Wget rescue checks. Because MAGIC's per-instance predictions and repeated-run outputs are not available in the cited baseline report, a true paired bootstrap on the same test instances is not possible from the available artifacts. We therefore treat non-paired bootstrap only as a limited transparency check and do not use it as a substitute for a paired significance test or as support for statistical superiority over MAGIC.
+
+\revtitle{Revision in manuscript: corresponding revised locations}
+\begin{revision}
+\begin{itemize}
+    \item \textbf{Section 5.2:} We added a revised default-configuration table. Under five training seeds, NIMBLE obtains StreamSpot F1 98.52 $\pm$ 0.49\%, Wget F1 84.96 $\pm$ 3.64\%, and DARPA E3 Trace F1 98.30 $\pm$ 0.25\% with FPR 0.38 $\pm$ 0.06\%.
+    \item \textbf{Section 5.2:} We added the Wget five-training-seed revised-configuration result and replaced the earlier single-run Wget value in the main comparison table. The strongest observed Wget rescue setting uses Gaussian corruption, type-aware pooling, no edge-reconstruction loss, and the default iForest setting, yielding F1 84.96 $\pm$ 3.64\% and FPR 15.20 $\pm$ 16.59\%.
+    \item \textbf{Section 5.2:} We added a more explicit interpretation of Wget's instability. Wget has only 25 attack batches and represents stealthy supply-chain behavior that mimics benign workflows, so small seed-level changes can substantially affect pooled graph-level decision boundaries. We therefore present Wget as a limitation of the current pooled-embedding detector rather than as evidence of universal benchmark superiority.
+    \item \textbf{Section 5.1 and Section 5.2:} We added a Wget BQTS stress sweep to separate two issues: the default Wget BQTS setting is weak, but the measured Wget outcome changes materially under alternative benign-threshold budgets, pooling, preprocessing, corruption mode, and iForest settings. Because the sweep-level candidate selection is post hoc, we report this as a robustness diagnostic and do not replace the main Wget repeated-run result with it.
+    \item \textbf{Section 5.2:} We report a Wget seed-level bootstrap check against the cited MAGIC point estimate. The revised F1-minus-MAGIC interval is below zero (mean -8.89 percentage points; 95\% interval [-11.59, -5.98]), so we explicitly state that NIMBLE is weaker than MAGIC on Wget under the available comparison.
+    \item \textbf{Section 5.2:} We added a non-paired bootstrap analysis over NIMBLE's Trace predictions against the cited MAGIC point, describe the resampling procedure, and explicitly state that this does not replace a paired test.
+    \item \textbf{Section 5.3:} We replaced the previous single-run macro-architecture ablation with a five-training-seed macro ablation across all three datasets. It shows that GraphSAGE is the dominant contributor on Wget and Trace, while denoising has smaller dataset-dependent effects.
+    \item \textbf{Section 5.3 and Supplementary Figure S4:} The new StreamSpot/Wget corruption-pooling ablation reports mean and standard deviation over five random seeds.
+    \item \textbf{Reviewer-ablation artifact:} We include raw seed-level outputs, summary tables, plotting scripts, and figure exports for the repeated ablations introduced in this revision, including the Wget rescue grid, 10/20-epoch sweep, and Wget BQTS stress sweep.
+    \item \textbf{Section 5.2:} We now state that Wget is the least stable dataset for NIMBLE under repeated runs; ThreaTrace and MAGIC remain stronger on Wget in the main comparison table.
+    \item \textbf{Section 5.2:} We describe the StreamSpot and DARPA E3 results as favorable precision-recall trade-offs rather than as universal dominance.
+    \item \textbf{Section 5.2 and Section 6:} We explicitly state that the main comparison table should not be used to draw strong conclusions from sub-percentage margins because it is not a complete repeated-run reproduction of every prior baseline.
+    \item \textbf{Section 6:} We now explicitly state that only the paired MAGIC significance test remains unresolved because it requires MAGIC's per-instance predictions; DARPA E3 repeated-seed reproduction has been added.
+\end{itemize}
+\end{revision}
+
+\comment{R1.5 -- Baselines taken from prior publications.}{Runtime comparisons with ShadeWatcher/MAGIC should be clearly caveated as indicative rather than strict speedups.}
+
+\response We have further narrowed the runtime narrative and removed speedup-style wording.
+
+\revtitle{Revision in manuscript: corresponding revised locations}
+\begin{revision}
+\begin{itemize}
+    \item \textbf{Section 5.5:} We now state that cross-paper runtime comparisons are rough contextualization rather than strict like-for-like benchmarks.
+    \item \textbf{Section 5.5:} We removed the ``51 times faster'' formulation and describe MAGIC and ShadeWatcher runtimes as reported values from prior publications.
+    \item \textbf{Abstract and Introduction:} We revised the efficiency language so that ``lightweight'' refers to frozen-embedding scoring and downstream detection, not the full training pipeline.
+\end{itemize}
+\end{revision}
+
+\comment{R1.6 -- Train/test encoder mismatch.}{Training concatenates intermediate representations, while inference uses only the final-layer embedding. Please report performance with matched representations.}
+
+\response We agree that this design introduces a representation mismatch. We have clarified it as an empirical engineering choice and now report a matched representation-readout ablation.
+
+\revtitle{Revision in manuscript: corresponding revised locations}
+\begin{revision}
+\begin{itemize}
+    \item \textbf{Section 4.2.1:} We now explicitly state that cross-layer concatenation is used for the pretraining objectives, while final-layer embeddings are used for inference efficiency.
+    \item \textbf{Section 4.3:} We describe the choice as an accuracy-efficiency trade-off and avoid treating residual connections as proof of equivalence between concatenated and final-layer representations.
+    \item \textbf{Section 5.3:} We added a representation-readout ablation comparing cross-layer concatenation with final-layer embeddings on DARPA E3 Trace, Wget, and StreamSpot. The final-layer readout is competitive overall, while Wget slightly favors concatenation, so we frame the choice as an efficiency-oriented trade-off rather than a lossless substitution.
+\end{itemize}
+\end{revision}
+
+\comment{R1.7 -- Pooling strategy is dataset-conditional.}{Global pool on StreamSpot vs. per-type grouping on Wget is a per-dataset inductive bias. Justify it with an ablation rather than treating it as a design fact.}
+
+\response We agree that dataset-conditional pooling is an inductive bias. We added a cross-pooling ablation to quantify this choice rather than leaving it as an implementation fact.
+
+\revtitle{Revision in manuscript: corresponding revised locations}
+\begin{revision}
+\begin{itemize}
+    \item \textbf{Section 4.3:} We clarify the rationale: global pooling is used for coarse-grained graph-level StreamSpot samples, while per-type pooling is used for Wget because entity-type semantics are more central to the batched-log representation.
+    \item \textbf{Section 4.3:} We state that pooling compresses topology and produces structure-aware rather than topology-preserving representations.
+    \item \textbf{Section 5.3, the reviewer-ablation figure, and Supplementary Figure S4:} We compare global and type-aware pooling on both StreamSpot and Wget. The results support global pooling on StreamSpot and type-aware pooling on Wget, while making clear that this is a dataset-conditional inductive bias.
+\end{itemize}
+\end{revision}
+
+\comment{R1.8 -- Reproducibility.}{No anonymized code, config files, seeds, or exact hyperparameter table per dataset are provided. Please provide a repository or supplementary artifact.}
+
+\response We agree that reproducibility details should be clearer. We therefore prepared a revision reproducibility artifact rather than only promising future code release. The artifact is included with the resubmission as \texttt{NIMBLE\_reproducibility\_artifact.zip}. We also provide an anonymous repository mirror for direct reviewer inspection: \url{https://anonymous.4open.science/r/NIMBLE-anonymous-artifact-E1B5/}. The repository and zip bundle contain the scripts, configurations, raw seed-level outputs, summaries, and plotting commands for the reviewer-requested ablations and the added robustness checks, including BQTS, the Trace BQTS precision sweep, Wget repeated-run validation and bootstrap check, the exploratory Wget BQTS stress sweep, Trace repeated-seed validation, five-seed macro-architecture ablation, the MAGIC-style matched-compute ablation, Trace corruption ablation, edge-reconstruction on/off ablation, Wget rescue grid, Wget 10/20-epoch sweep, iForest sensitivity, cyclic-vs-DAG construction, and the bootstrap transparency checks.
+
+\revtitle{Revision in manuscript: corresponding revised locations}
+\begin{revision}
+\begin{itemize}
+    \item \textbf{Section 5.1:} We added detector-level protocol details: detector fitting on benign training embeddings, batch-level train/test counts, iForest settings (\texttt{n\_estimators=100}, \texttt{contamination=auto}, \texttt{max\_samples=auto}), and seed-controlled random states.
+    \item \textbf{Section 5.1:} We explicitly state that threshold selection for final metric reporting uses the precision-recall curve and is therefore not claimed to be label-free.
+    \item \textbf{Code and Data Availability:} We added a manuscript availability statement describing the anonymized artifact, anonymous repository mirror, included scripts/configs/raw seed outputs, and excluded third-party/raw-data items.
+    \item \textbf{Manuscript tables:} The dataset tables report the graph/batch counts used in evaluation.
+    \item \textbf{Reviewer-ablation artifact:} We added a reproducibility README, configuration files, raw seed-level outputs, summary metrics, table-generation scripts, and plotting/export commands for the reviewer-requested ablations, the BQTS threshold checks, the exploratory Wget BQTS stress sweep, the Trace/Wget robustness checks, the matched-compute MAGIC-style ablation, and the Wget rescue experiments.
+\end{itemize}
+\end{revision}
+
+The artifact will accompany the revision package as supplementary material, and the anonymous mirror is provided as an additional access route if the journal submission interface permits external links. It does not include third-party baseline implementations or per-instance predictions from prior papers, so we do not claim that it reproduces every cited baseline. Its purpose is to make the new revision experiments and NIMBLE-side robustness checks directly auditable.
+
+\subsection*{Technical and Moderate Concerns}
+
+\comment{R1.9 -- Negative edge sampling strategy.}{Uniform negative edge sampling may under-represent hard negatives.}
+
+\response We agree and have clarified the limitation. \textbf{Section 4.2.2} now states that the uniform negative-sampling scheme is a pragmatic approximation that avoids label leakage but may underrepresent hard negatives. We did not add a hard-negative sampler ablation in this revision due to scope; instead, we narrowed the role of the edge-reconstruction objective. Because the revised manuscript now treats edge reconstruction as an optional auxiliary regularizer rather than as a universal performance driver, we report hard-negative sampling as a limitation and future direction rather than using uniform negatives to support a stronger structural-robustness claim.
+
+\comment{R1.10 -- Cycles in graph construction.}{Please confirm empirically that cyclic vs. DAG construction yields equivalent embeddings.}
+
+\response We clarified the design choice and added an empirical cyclic-graph versus DAG-approximation experiment. The results do not support equivalence, so the revised manuscript keeps the cyclic construction as the evaluated design and treats temporal DAG versioning as a distinct modeling choice.
+
+\revtitle{Revision in manuscript: corresponding revised locations}
+\begin{revision}
+\begin{itemize}
+    \item \textbf{Section 3.1:} We explain that real-world audit logs may contain cycles due to bidirectional communication, mutable objects, or socket interactions, and that GraphSAGE does not require topological ordering.
+    \item \textbf{Section 5.3:} We added a cyclic-original versus first-seen-DAG ablation on DARPA E3 Trace. The DAG approximation lowers F1 and increases FPR relative to the original cyclic construction.
+    \item \textbf{Section 6:} We now use this result to clarify that temporal versioning is not interchangeable with the evaluated cyclic graph construction.
+\end{itemize}
+\end{revision}
+
+The revised manuscript no longer implies that cyclic and DAG constructions are empirically equivalent; it reports that the tested DAG approximation changes embeddings materially and performs worse under the same detector protocol.
+
+\comment{R1.11 -- Benchmark saturation.}{StreamSpot and DARPA E3 are saturated. Claims of ``best'' are fragile to reporting noise.}
+
+\response We agree and have added this explicitly.
+
+\revtitle{Revision in manuscript: corresponding revised locations}
+\begin{revision}
+\begin{itemize}
+    \item \textbf{Section 5.2:} We avoid broad ``best'' or ``state-of-the-art'' claims and instead discuss each dataset separately.
+    \item \textbf{Section 6:} We added a paragraph noting that StreamSpot and DARPA E3 show benchmark saturation and that harder datasets such as OpTC or DARPA TC E5 are needed for stronger generalization claims.
+\end{itemize}
+\end{revision}
+
+\comment{R1.12 -- Abstract vs. Conclusion overlap.}{The conclusion reads largely like a re-assertion of the abstract.}
+
+\response We revised the Conclusion. \textbf{Section 7} no longer repeats the three headline F1-scores. It now follows a ``lessons learned'' structure: GraphSAGE is the most stable representation contributor, denoising and auxiliary edge reconstruction are dataset-dependent regularizers, and BQTS is most reliable when the benign validation pool is sufficiently large. The conclusion also identifies NIMBLE's strongest demonstrated operating regime and states Wget as a boundary case for pooled graph-level supply-chain detection.
+
+\comment{R1.13 -- Table consistency and baseline applicability.}{Different baselines per dataset need clearer explanation by evaluation granularity.}
+
+\response We clarified the basis for dataset-specific baseline selection.
+
+\revtitle{Revision in manuscript: corresponding revised locations}
+\begin{revision}
+\begin{itemize}
+    \item \textbf{Section 5.1:} We now explain that StreamSpot and Unicorn Wget are graph/batch-level tasks, while DARPA E3 Trace is node/entity-level; therefore, baseline comparability is primarily within each dataset.
+    \item \textbf{Main comparison table:} We added a dedicated \textbf{Source} column to mark each row as either \textbf{Cited} from prior work or \textbf{Ours} from the revised NIMBLE runs.
+    \item \textbf{Table caption and discussion:} We revised the wording from SOTA ranking toward representative prior-system comparison grouped by dataset.
+\end{itemize}
+\end{revision}
+
+\comment{R1.14 -- Figure 3/5 readability.}{The sensitivity figures are crowded and difficult to read.}
+
+\response We acknowledge this presentation issue and have revised the figures more directly rather than only moving them out of the main text. The sensitivity plots have been redesigned as enlarged supplementary panels with zoomed axes: the loss-balancing figure now separates AUC, F1-score, and FPR into distinct metric panels, and the noise-rate figure separates AUC and F1-score by dataset so that small but relevant changes are readable. We also moved the detailed numerical trends into main-text tables and added the reviewer-requested ablation figure to both the main manuscript and Supplementary Figure S4 with enlarged panels and direct mean/std visualization. Thus the revision addresses both flow and figure readability.
+
+\comment{R1.15 -- ``Benign-focused abstraction'' terminology.}{Replace or define ``benign-focused abstraction'' and ``structure-preserving compression.''}
+
+\response We agree and revised the wording. \textbf{Section 4.1} now describes the three concrete operations directly: entity normalization/deduplication, duplicate-edge aggregation, and security-relevant type filtering. We removed the unsupported abstract phrasing.
+
+\comment{R1.16 -- Equation 2 placement.}{Move Equation 2 to an appendix and cite the reference GraphSAGE formulation in the main text.}
+
+\response We agree and have followed the reviewer's suggestion. The schematic GraphSAGE update has been moved to Appendix A, and the main text now cites the canonical GraphSAGE formulation when introducing the encoder. The appendix also states that the expression is a high-level message-flow description rather than a verbatim DGL implementation.
+
+\comment{R1.17 -- Scaled Cosine Error citation.}{Scaled Cosine Error is introduced without citation; please cite GraphMAE or related work.}
+
+\response We agree. We revised the SCE discussion to cite the GraphMAE line of work when introducing Scaled Cosine Error.
+
+\comment{R1.18 -- iForest hyperparameters.}{iForest still has contamination, n\_estimators, and max\_samples hyperparameters; please report those and their sensitivity.}
+
+\response We agree that iForest is not parameter-free. We now report the exact settings used and added a detector-level sensitivity grid over \texttt{contamination}, \texttt{n\_estimators}, and \texttt{max\_samples}.
+
+\revtitle{Revision in manuscript: corresponding revised locations}
+\begin{revision}
+\begin{itemize}
+    \item \textbf{Section 5.1:} We now report the iForest settings: \texttt{n\_estimators=100}, \texttt{contamination=auto}, \texttt{max\_samples=auto}, and seed-controlled \texttt{random\_state}.
+    \item \textbf{Section 4.3:} We clarify that alternative detectors still require detector-specific hyperparameter choices and may interact differently with the learned embeddings.
+    \item \textbf{Section 5.3:} We added an iForest sensitivity table over Wget and DARPA E3 Trace. Wget is relatively stable, while Trace is sensitive to \texttt{max\_samples}; the strongest observed Trace grid setting uses \texttt{n\_estimators=200} and \texttt{max\_samples=1.0}.
+\end{itemize}
+\end{revision}
+
+\subsection*{Minor and Editorial Comments}
+
+\begin{itemize}
+    \item \textbf{R1.19 -- Keywords separator.} We reviewed the keyword formatting in the front matter; the manuscript uses the journal template's \verb|\sep| separator.
+    \item \textbf{R1.20 -- ``iForest'' vs. ``Isolation Forest'' terminology.} We now use ``Isolation Forest'' at first mention in the Abstract/Section 5.1 and ``iForest'' thereafter.
+    \item \textbf{R1.21 -- Autoencoder background compression.} We shortened Section 3.2 by emphasizing only the distinction relevant to NIMBLE: representation pretraining versus reconstruction-error scoring.
+    \item \textbf{R1.22 -- Temporal granularity.} We clarified in Section 4.1 that duplicate-edge aggregation sacrifices some temporal granularity, and Section 6 treats temporal versioning as a separate modeling choice. We did not add a full temporal-granularity ablation in this revision due to scope; the cyclic-vs-DAG check is reported only as a construction-control experiment, not as a complete temporal-versioning study.
+    \item \textbf{R1.23 -- Table captions and units.} We revised the main table captions and column headers in Section 5 to mark percentages, seconds, and MB explicitly.
+    \item \textbf{R1.24 -- APT abbreviation in keywords.} The keyword line has been changed to ``Advanced Persistent Threat (APT) Detection.''
+    \item \textbf{R1.25 -- Reference formatting.} We reviewed the bibliography file and revised duplicated venue names and inconsistent abbreviations where present.
+    \item \textbf{R1.26 -- Author biographies.} We prepared \texttt{NIMBLE\_blinded.tex} with author names, affiliations, acknowledgements, and biographies removed. The full author information remains only in the non-blind manuscript file.
+\end{itemize}
+
+\section*{Response to Reviewer 2}
+
+We thank Reviewer \#2 for the constructive feedback. The comments helped improve the reproducibility details, numerical consistency, and claim calibration.
+
+\comment{Recommendation.}{Major Revision}
+
+\comment{R2.1 -- Reproducibility details needed.}{The paper needs clearer reproducibility details: exact train/test splits, threshold-selection procedure, Isolation Forest settings, random seeds, number of repeated runs, and whether attack labels were used during tuning.}
+
+\response We added protocol details and clarified the role of labels.
+
+\revtitle{Revision in manuscript: corresponding revised locations}
+\begin{revision}
+\begin{itemize}
+    \item \textbf{Section 5.1:} We now state that batch-level detector training uses benign embeddings only: 400 benign graphs for StreamSpot and 100 benign batches for Wget, with the remaining benign samples and all attack samples used for evaluation.
+    \item \textbf{Section 5.1:} We report iForest settings: \texttt{n\_estimators=100}, \texttt{contamination=auto}, \texttt{max\_samples=auto}, and seed-controlled \texttt{random\_state}.
+    \item \textbf{Section 5.1:} We explicitly state that decision thresholds are selected from the precision-recall curve for final metric reporting and are not claimed to be label-free.
+    \item \textbf{Section 5.1 and 5.4:} We clarify that sensitivity analyses are retrospective rather than a deployment-time label-free tuning protocol.
+\end{itemize}
+\end{revision}
+
+\comment{R2.2 -- Inconsistent metrics in Table 5.}{Some reported metrics appear inconsistent and must be corrected.}
+
+\response We thank the reviewer for catching this. We corrected the F1 values that were inconsistent with the displayed precision and recall values.
+
+\revtitle{Revision in manuscript: corresponding revised locations}
+\begin{revision}
+\begin{itemize}
+    \item Unicorn on StreamSpot: corrected F1 from 96.00\% to 94.00\%, avoiding false precision from rounded precision/recall inputs.
+    \item ThreaTrace on Wget: corrected F1 from 95.00\% to 95.43\%.
+    \item ShadeWatcher on DARPA E3: corrected F1 from 99.00\% to 98.00\%, avoiding false precision from rounded precision/recall inputs.
+    \item NIMBLE on Wget: the earlier single-run F1 value (94.11\%) is no longer used as the main-table estimate. We replaced it with the five-training-seed revised-configuration result selected after the Wget rescue checks (F1 84.96 $\pm$ 3.64\%, FPR 15.20 $\pm$ 16.59\%).
+\end{itemize}
+\end{revision}
+
+We also revised the text to avoid relying on tiny differences between rounded values and added a dedicated \textbf{Source} column to the main comparison table to distinguish \textbf{Cited} values from \textbf{Ours} runs.
+
+\comment{R2.3 -- Wget text/table inconsistency.}{The Wget results are reported inconsistently in the text and table; please ensure all numerical values match.}
+
+\response Corrected. The Wget NIMBLE result is now consistently reported as the five-training-seed revised-configuration estimate in the main comparison table and body discussion: F1 84.96 $\pm$ 3.64\% and FPR 15.20 $\pm$ 16.59\%. We explicitly state that the previous 94.11\% value was a single favorable run and is not used as the main repeated-run estimate. We also added a separately labeled exploratory Wget BQTS stress sweep; it is discussed as a configuration-sensitivity diagnostic and does not replace the main Wget result.
+
+\comment{R2.4 -- Runtime comparisons across hardware platforms.}{Runtime comparisons from different papers and hardware platforms should be presented cautiously or replaced with controlled experiments.}
+
+\response We agree and revised the runtime section accordingly.
+
+\revtitle{Revision in manuscript: corresponding revised locations}
+\begin{revision}
+\begin{itemize}
+    \item \textbf{Section 5.5:} We now describe runtime comparisons as contextual rather than controlled benchmarks.
+    \item \textbf{Section 5.5:} We removed the ``51 times faster'' wording and avoid strict speedup claims.
+    \item \textbf{Abstract and Introduction:} We narrowed the efficiency language to frozen-embedding scoring and downstream detection.
+\end{itemize}
+\end{revision}
+
+\comment{R2.5 -- ``Lightweight'' claim should be narrowed.}{The paper shows lightweight downstream scoring, but the full pipeline still depends on graph-encoder computation.}
+
+\response We agree and revised the claim.
+
+\revtitle{Revision in manuscript: corresponding revised locations}
+\begin{revision}
+\begin{itemize}
+    \item \textbf{Abstract:} The method is now described as having lightweight inference through frozen embeddings and a simple downstream detector.
+    \item \textbf{Introduction:} We explicitly state that the training stage still uses a multi-layer GraphSAGE encoder.
+    \item \textbf{Section 5.5:} We separately report training time, evaluation time, and memory footprint.
+\end{itemize}
+\end{revision}
+
+\comment{R2.6 -- Label-free claim and tuning procedures.}{The method is described as label-free, but hyperparameter and threshold tuning procedures are not sufficiently explained.}
+
+\response Addressed together with R1.1 and R2.1. The revised manuscript now separates two protocols. BQTS is the deployment-style thresholding protocol: representation learning, detector fitting, and threshold selection use benign training/validation data only, and the fixed threshold is then evaluated blindly. Label-tuned thresholds are retained only as public-benchmark upper-bound references. We added Algorithm BQTS and moved the benign-validation quantile results into the main experimental narrative to show what this strict protocol yields under the same five-seed setting. The algorithm makes explicit that held-out benign validation scores, not attack scores or attack labels, determine the fixed threshold before blind testing. We also refined the high-volume Trace BQTS setting to use a stricter pre-specified benign-alert budget ($q=0.9975$), rather than a threshold selected from attack labels.
+
+\comment{R2.7 -- Role of edge reconstruction should be clarified.}{The role of edge reconstruction should be clarified, since the ablation results show mixed benefits across datasets.}
+
+\response We revised the discussion to reflect the mixed evidence and replaced the earlier single-run edge-reconstruction table with a five-training-seed on/off experiment over StreamSpot, Wget, and DARPA E3 Trace.
+
+\revtitle{Revision in manuscript: corresponding revised locations}
+\begin{revision}
+\begin{itemize}
+    \item \textbf{Section 5.3:} We now report the five-seed edge-reconstruction on/off table. StreamSpot is unchanged, while Wget and DARPA E3 Trace obtain higher mean F1 without the edge-reconstruction loss; we therefore describe edge reconstruction as an optional auxiliary structural regularizer rather than a universally beneficial component, and the revised default-configuration table uses the no-edge setting for the repeated-run NIMBLE rows.
+    \item \textbf{Section 4.2.2:} We describe edge reconstruction as encouraging structure-aware embeddings, not as lossless topology preservation.
+\end{itemize}
+\end{revision}
+
+\comment{R2.8 -- Autoencoder background vs. inference pipeline alignment.}{The background discussion should better align with the actual inference pipeline, which uses embeddings plus Isolation Forest rather than reconstruction error alone.}
+
+\response We clarified this distinction.
+
+\revtitle{Revision in manuscript: corresponding revised locations}
+\begin{revision}
+\begin{itemize}
+    \item \textbf{Section 3.2:} We describe the classical autoencoder anomaly-detection paradigm.
+    \item \textbf{Section 4.3:} We explicitly state that NIMBLE departs from reconstruction-error scoring by using the autoencoder for representation pretraining and iForest for downstream anomaly scoring.
+\end{itemize}
+\end{revision}
+
+\comment{R2.9 -- Figures 3-5 readability.}{Figures 3-5 are crowded and difficult to read.}
+
+\response We acknowledge the readability concern. We redesigned the crowded sensitivity figures as enlarged supplementary panels with clearer metric separation and zoomed axes, while the main manuscript keeps the numerical tables and concise textual trend descriptions. The only ablation figure retained in the main text is the new reviewer-requested corruption/pooling figure, which uses enlarged mean/std bars rather than crowded overlaid curves. We also avoid basing central claims on visually small curve separations.
+
+\comment{R2.10 -- Table and figure redundancy.}{Some tables and figures are redundant, especially the sensitivity-analysis plots and corresponding numerical tables.}
+
+\response We reviewed the sensitivity-analysis presentation and reduced redundancy. The crowded sensitivity plots were moved to the supplementary figures, while the main text retains the numerical tables needed for exact values and one reviewer-requested ablation figure for the new corruption/pooling experiment. We also shortened repetitive interpretation around the sensitivity tables so that the tables and figures no longer repeat the same claim at length.
+
+\comment{R2.11 -- Language editing.}{The manuscript would benefit from careful language editing for grammar, spacing, capitalization, and terminology consistency.}
+
+\response We agree and performed a manuscript-wide language and terminology pass focused on clarity, consistency, and reducing response-letter-style overqualification in the main text. In addition to grammar and spacing edits, we shortened redundant caveats in the Abstract, Introduction, performance discussion, sensitivity analysis, and Conclusion so that the manuscript states the calibrated contribution more directly.
+
+\revtitle{Revision in manuscript: corresponding revised locations}
+\begin{revision}
+\begin{itemize}
+    \item Standardized ``Isolation Forest'' at first mention and ``iForest'' thereafter.
+    \item Standardized ``GraphSAGE,'' ``denoising,'' and ``autoencoder.''
+    \item Removed or softened overstrong comparative phrases, including residual ``state-of-the-art'' and speedup-style wording.
+    \item Corrected spacing and wording in the baseline and runtime sections.
+    \item Condensed repeated explanatory passages around BQTS vs. label-tuned reporting, Wget instability, matched-compute boundaries, and sensitivity-analysis caveats.
+    \item Revised the Abstract, Introduction, Section 5.2 summary, sensitivity-analysis paragraph, and Conclusion to improve readability after the new experiments were added.
+\end{itemize}
+\end{revision}
+
+\section*{Summary of Major Revisions}
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\noindent\begin{tabularx}{\textwidth}{@{}p{0.04\textwidth}>{\raggedright\arraybackslash}X p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.26\textwidth}@{}}
+\toprule
+\# & Revision & Main reviewer point(s) & Manuscript location\\
+\midrule
+1 & Made BQTS a main deployment-threshold protocol and relabeled label-tuned results as upper-bound benchmark references & R1.1, R2.6 & Abstract, Introduction, Section 5.1, Section 5.4, Conclusion\\
+2 & Narrowed ``lightweight'' to frozen-embedding scoring and downstream detection & R1.5, R2.5 & Abstract, Introduction, Section 5.5\\
+3 & Replaced Wget single-run headline with five-seed revised-configuration result, rescue sweep, BQTS stress sweep, and bootstrap check & R1.1, R1.4, R2.2, R2.3 & Main comparison and ablation tables, Sections 5.1--5.2\\
+4 & Added iForest settings, threshold-selection caveat, and iForest hyperparameter sensitivity grid & R1.18, R2.1 & Section 5.1, Section 5.3\\
+5 & Clarified baseline applicability by evaluation granularity and added cited/ours source labels & R1.13 & Dataset description and main comparison table\\
+6 & Added MAGIC/NIMBLE component-wise design comparison and matched-compute MAGIC-style ablation & R1.3 & Related Work, Introduction, Sections 5.1--5.2\\
+7 & Added Gaussian/mask/no-corruption ablations, including DARPA E3 Trace, and clarified continuous one-hot corruption & R1.2 & Section 4.2.1, Section 5.3\\
+8 & Added representation-readout ablation and clarified train/inference embedding mismatch & R1.6 & Section 4.2.1, Section 4.3, Section 5.3\\
+9 & Added global vs. type-aware pooling ablation and clarified dataset-specific inductive bias & R1.7 & Section 4.3, Section 5.3\\
+10 & Added five-seed edge-reconstruction on/off experiment, made edge reconstruction optional, and used no-edge revised defaults where supported & R2.7 & Section 5.2, Section 5.3\\
+11 & Replaced the single-run macro-architecture ablation with a five-seed all-dataset version, added benchmark-saturation discussion, repeated-seed validation, transparency-only bootstrap checks, and cyclic-vs-DAG construction ablation & R1.4, R1.10, R1.11 & Section 5.2, Section 5.3, Section 6\\
+12 & Redesigned crowded sensitivity figures as enlarged supplementary panels with zoomed axes and clearer metric separation & R1.14, R2.9 & Section 5.4, Supplementary Figures\\
+13 & Moved schematic GraphSAGE update to appendix & R1.16 & Appendix A\\
+14 & Prepared blind-review manuscript version without author identifiers & R1.26 & Blind manuscript file\\
+15 & Revised conclusion to avoid repeating abstract metrics & R1.12 & Section 7\\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+We again thank the reviewers for their careful comments. The revised manuscript is more precise about the scope of the contribution, the limits of the current evidence, and the conditions under which the reported results should be interpreted.
+
+Respectfully,\\
+The Authors
+
+\end{document}

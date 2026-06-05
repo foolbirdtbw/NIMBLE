@@ -1,0 +1,19 @@
+{
+  "datasets": [
+    "streamspot"
+  ],
+  "pipelines": [
+    "magic_style",
+    "nimble"
+  ],
+  "detectors": [
+    "iforest",
+    "knn"
+  ],
+  "seeds": "0",
+  "device": 0,
+  "out_dir": "magic_matched_compute_smoke",
+  "batch_epochs": 1,
+  "trace_epochs": 50,
+  "force_train": false
+}

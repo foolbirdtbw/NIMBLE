@@ -1,0 +1,3 @@
+dataset,variant,variant_label,edge_recon,auc_mean,auc_std,precision_mean,precision_std,recall_mean,recall_std,f1_mean,f1_std,fpr_mean,fpr_std
+streamspot,full,Full (GraphSAGE + Denoising),False,0.9984999999999999,,0.970873786407767,,1.0,,0.9852216748768473,,0.03,
+streamspot,no_denoising,w/o Denoising (GraphSAGE only),False,0.9984999999999999,,0.970873786407767,,1.0,,0.9852216748768473,,0.03,

@@ -1,0 +1,17 @@
+{
+  "datasets": "theia",
+  "checkpoint_dir": "tc_bqts_precision_sweep/checkpoints",
+  "cache_dir": "tc_bqts_precision_sweep\\embedding_cache",
+  "out_dir": "tc_bqts_precision_theia_fine",
+  "seeds": "0,1,2,3,4",
+  "n_estimators": "500,1000",
+  "max_samples": "1.0",
+  "quantiles": "0.994,0.9945,0.995,0.9955,0.996,0.9965",
+  "val_size": 100000,
+  "fit_size": 500000,
+  "device": 0,
+  "force_embed": false,
+  "force_train": false,
+  "train_seed": 0,
+  "max_epoch": 50
+}

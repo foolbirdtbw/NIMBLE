@@ -1,0 +1,202 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{Navarro2018}
+\citation{zipperleProvenancebasedIntrusionDetection2023}
+\citation{Li2021a}
+\citation{Inam2023}
+\citation{Alshamrani2019}
+\citation{Jeffrey2023}
+\citation{Zhang2025}
+\citation{jiaMAGICDetectingAdvanced2024,Wang2025c}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{2}{section.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces The ``Pine Backdoor'' case: the attackers initially gained a foothold via a malicious browser extension and subsequently attempted stealth techniques such as fileless memory execution and process injection. When these techniques failed due to environmental constraints, the attackers did not rigidly adhere to their original plan. Instead, they promptly reverted to a relatively conventional yet effective approach—writing the malware to disk and executing it directly—to maintain access and carry out their core mission of internal network reconnaissance. }}{3}{figure.1}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:apt_example}{{1}{3}{The ``Pine Backdoor'' case: the attackers initially gained a foothold via a malicious browser extension and subsequently attempted stealth techniques such as fileless memory execution and process injection. When these techniques failed due to environmental constraints, the attackers did not rigidly adhere to their original plan. Instead, they promptly reverted to a relatively conventional yet effective approach—writing the malware to disk and executing it directly—to maintain access and carry out their core mission of internal network reconnaissance}{figure.1}{}}
+\citation{Gao2018}
+\citation{Gao2018a}
+\citation{Hossain2017}
+\citation{Hossain2020}
+\citation{Du2017}
+\citation{Shen2018}
+\citation{Yu2019}
+\citation{Wang2020}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Related Work}{4}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Rule-based and Tag-propagation Approaches}{4}{subsection.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Learning-based Anomaly Detection}{4}{subsection.2.2}\protected@file@percent }
+\citation{Liu2019}
+\citation{Ayoade2020}
+\citation{Pei2016}
+\citation{jiaMAGICDetectingAdvanced2024}
+\citation{Lee2013}
+\citation{Ma2016}
+\citation{Xu2016}
+\citation{Tang2018}
+\citation{Hassan2018}
+\citation{Li2021a}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Scalability and Graph Summarization}{5}{subsection.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Background}{5}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Provenance Graph}{5}{subsection.3.1}\protected@file@percent }
+\citation{Baldi2012}
+\citation{Baldi2012}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Autoencoder}{6}{subsection.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}System Design}{6}{section.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Overview of the NIMBLE architecture, consisting of graph construction, self-supervised learning, and inference stages.}}{7}{figure.2}\protected@file@percent }
+\newlabel{fig:architecture}{{2}{7}{Overview of the NIMBLE architecture, consisting of graph construction, self-supervised learning, and inference stages}{figure.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Data and Graph Construction Stage}{7}{subsection.4.1}\protected@file@percent }
+\citation{houGraphMAESelfSupervisedMasked2022}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Taxonomy of Nodes and Edges in the Provenance Graph}}{8}{table.caption.2}\protected@file@percent }
+\newlabel{tab:graph_taxonomy}{{1}{8}{Taxonomy of Nodes and Edges in the Provenance Graph}{table.caption.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Self-Supervised Representation Learning Stage}{8}{subsection.4.2}\protected@file@percent }
+\newlabel{sec:self_supervised}{{4.2}{8}{Self-Supervised Representation Learning Stage}{subsection.4.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{Motivation.}{8}{section*.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.2.1}Noise Injection and Graph Encoding}{8}{subsubsection.4.2.1}\protected@file@percent }
+\newlabel{sec:noise_encoding}{{4.2.1}{8}{Noise Injection and Graph Encoding}{subsubsection.4.2.1}{}}
+\newlabel{eq:gaussian_noise}{{1}{8}{Noise Injection and Graph Encoding}{equation.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{GraphSAGE encoder.}{8}{section*.4}\protected@file@percent }
+\citation{hamiltonInductiveRepresentationLearning2017}
+\citation{houGraphMAESelfSupervisedMasked2022}
+\@writefile{loa}{\contentsline {algorithm}{\numberline {1}{\ignorespaces Gaussian Noise Injection on Node Features}}{9}{algorithm.1}\protected@file@percent }
+\newlabel{alg:gaussian_noise_injection}{{1}{9}{Gaussian Noise Injection on Node Features}{algorithm.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{Cross-layer concatenation for pretraining.}{9}{section*.5}\protected@file@percent }
+\newlabel{eq:cross_layer_concat}{{2}{9}{Cross-layer concatenation for pretraining}{equation.2}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.2.2}Joint Optimization Objective}{9}{subsubsection.4.2.2}\protected@file@percent }
+\newlabel{sec:joint_objective}{{4.2.2}{9}{Joint Optimization Objective}{subsubsection.4.2.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{(1) Attribute denoising with SCE loss.}{9}{section*.6}\protected@file@percent }
+\newlabel{eq:sce_loss}{{3}{9}{(1) Attribute denoising with SCE loss}{equation.3}{}}
+\@writefile{toc}{\contentsline {paragraph}{(2) Structure reconstruction with BCE loss.}{9}{section*.7}\protected@file@percent }
+\newlabel{eq:edge_pred}{{4}{9}{(2) Structure reconstruction with BCE loss}{equation.4}{}}
+\newlabel{eq:bce_struct}{{5}{10}{(2) Structure reconstruction with BCE loss}{equation.5}{}}
+\@writefile{toc}{\contentsline {paragraph}{Overall objective.}{10}{section*.8}\protected@file@percent }
+\newlabel{eq:total_loss}{{6}{10}{Overall objective}{equation.6}{}}
+\@writefile{toc}{\contentsline {paragraph}{Strength of the joint design.}{10}{section*.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Inference and Evaluation Stage}{10}{subsection.4.3}\protected@file@percent }
+\newlabel{sec:Inference}{{4.3}{10}{Inference and Evaluation Stage}{subsection.4.3}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.3.1}Downstream Outlier Detection Module}{10}{subsubsection.4.3.1}\protected@file@percent }
+\citation{streamspot}
+\citation{wget}
+\citation{han2020unicorn}
+\citation{ranok_2020_DARPA_E3}
+\citation{manzoorStreamSpot2016}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Experiments}{11}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Experimental Setup}{11}{subsection.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Datasets}{11}{section*.15}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces StreamSpot Dataset Overview}}{11}{table.caption.12}\protected@file@percent }
+\newlabel{tab:streamspot}{{2}{11}{StreamSpot Dataset Overview}{table.caption.12}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Unicorn Wget Dataset Overview}}{11}{table.caption.13}\protected@file@percent }
+\newlabel{tab:unicorn-wget}{{3}{11}{Unicorn Wget Dataset Overview}{table.caption.13}{}}
+\@writefile{toc}{\contentsline {paragraph}{Baselines}{11}{section*.16}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Overview of DARPA E3 Trace Dataset: Attack Scenarios and Graph Statistics. The edge count and trace size are dataset-level totals shared across the listed scenarios.}}{12}{table.caption.14}\protected@file@percent }
+\newlabel{tab:darpa_combined}{{4}{12}{Overview of DARPA E3 Trace Dataset: Attack Scenarios and Graph Statistics. The edge count and trace size are dataset-level totals shared across the listed scenarios}{table.caption.14}{}}
+\@writefile{toc}{\contentsline {paragraph}{Implementation Details}{12}{section*.17}\protected@file@percent }
+\@writefile{loa}{\contentsline {algorithm}{\numberline {2}{\ignorespaces {\color {DIFaddcolor}Benign-Quantile Threshold Selection (BQTS)}}}{13}{algorithm.2}\protected@file@percent }
+\newlabel{alg:bqts}{{2}{13}{\DIFadd {Benign-Quantile Threshold Selection (BQTS)}}{algorithm.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces {\color {DIFaddcolor}Strict BQTS deployment-threshold results and label-tuned upper-bound reference. Under BQTS, the threshold is selected only from held-out benign validation scores and is fixed before blind testing. Values are mean $\pm $ standard deviation over five training seeds. The label-tuned rows use the precision-recall curve and are included only as a benchmark-reporting upper-bound reference, not as a deployment threshold rule.}}}{14}{table.caption.18}\protected@file@percent }
+\newlabel{tab:labelfree_threshold}{{5}{14}{\DIFaddFL {Strict BQTS deployment-threshold results and label-tuned upper-bound reference. Under BQTS, the threshold is selected only from held-out benign validation scores and is fixed before blind testing. Values are mean $\pm $ standard deviation over five training seeds. The label-tuned rows use the precision-recall curve and are included only as a benchmark-reporting upper-bound reference, not as a deployment threshold rule.}}{table.caption.18}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces {\color {DIFaddcolor}Exploratory Wget BQTS stress sweep. Thresholds are selected only from held-out benign validation scores for each candidate, but candidate selection across this sweep is post hoc and therefore reported as a robustness diagnostic rather than as the default BQTS deployment result. Values are mean $\pm $ standard deviation over five training seeds.}}}{14}{table.caption.19}\protected@file@percent }
+\newlabel{tab:wget_bqts_stress}{{6}{14}{\DIFaddFL {Exploratory Wget BQTS stress sweep. Thresholds are selected only from held-out benign validation scores for each candidate, but candidate selection across this sweep is post hoc and therefore reported as a robustness diagnostic rather than as the default BQTS deployment result. Values are mean $\pm $ standard deviation over five training seeds.}}{table.caption.19}{}}
+\@writefile{toc}{\contentsline {paragraph}{Evaluation Metrics}{14}{section*.20}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}{\color {DIFdelcolor}\sout@orig {Performance Comparison (RQ1)}}}{15}{subsection.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}{\color {DIFaddcolor}Benchmark Upper-Bound Comparison and MAGIC-style Matched Compute (RQ1)}}{15}{subsection.5.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces {\color {DIFaddcolor}Component-wise design comparison between MAGIC and NIMBLE. Table \ref {tab:magic_matched_compute} complements this design-level comparison with a matched-compute MAGIC-style ablation in our codebase.}}}{16}{table.caption.21}\protected@file@percent }
+\newlabel{tab:magic_nimble_design}{{7}{16}{\DIFaddFL {Component-wise design comparison between MAGIC and NIMBLE. Table \ref {tab:magic_matched_compute} complements this design-level comparison with a matched-compute MAGIC-style ablation in our codebase.}}{table.caption.21}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Performance Comparison of NIMBLE {\color {DIFdelcolor}\sout@orig {vs. SOTA }}{\color {DIFaddcolor}and Representative Prior }Systems (Grouped by Dataset){\color {DIFaddcolor}. Rows marked ``Cited'' are values reported in prior publications; rows marked ``Ours'' are from our implementation. For multi-seed rows, precision, recall, and F1 are averaged per metric across seeds; F1 is not recomputed from averaged precision and recall. The table is a contextual comparison rather than a matched reimplementation or significance-tested benchmark.}}}{16}{table.caption.22}\protected@file@percent }
+\newlabel{tab:nimble_comparison}{{8}{16}{Performance Comparison of NIMBLE \DIFdelbeginFL \DIFdelFL {vs. SOTA }\DIFdelendFL \DIFaddbeginFL \DIFaddFL {and Representative Prior }\DIFaddendFL Systems (Grouped by Dataset)\DIFaddbeginFL \DIFaddFL {. Rows marked ``Cited'' are values reported in prior publications; rows marked ``Ours'' are from our implementation. For multi-seed rows, precision, recall, and F1 are averaged per metric across seeds; F1 is not recomputed from averaged precision and recall. The table is a contextual comparison rather than a matched reimplementation or significance-tested benchmark.}\DIFaddendFL }{table.caption.22}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.2.1}Evaluation on StreamSpot}{16}{subsubsection.5.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.2.2}Evaluation on Wget}{16}{subsubsection.5.2.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces {\color {DIFaddcolor}Matched-compute MAGIC-style ablation using our codebase. The MAGIC-style rows use the repository's masked graph autoencoder path with mask-token corruption, a GCNII encoder, and attribute-plus-edge reconstruction; the NIMBLE rows use Gaussian feature corruption, GraphSAGE, and attribute-denoising plus weighted edge reconstruction. For each dataset, both representations are trained with the same seed set, split, hidden dimension, layer/epoch budget, and pooling granularity, and are evaluated with the same detector choices. Values are mean $\pm $ standard deviation over five seeds. This experiment is an internal MAGIC-style ablation rather than a reproduction of the published MAGIC system.}}}{17}{table.caption.23}\protected@file@percent }
+\newlabel{tab:magic_matched_compute}{{9}{17}{\DIFaddFL {Matched-compute MAGIC-style ablation using our codebase. The MAGIC-style rows use the repository's masked graph autoencoder path with mask-token corruption, a GCNII encoder, and attribute-plus-edge reconstruction; the NIMBLE rows use Gaussian feature corruption, GraphSAGE, and attribute-denoising plus weighted edge reconstruction. For each dataset, both representations are trained with the same seed set, split, hidden dimension, layer/epoch budget, and pooling granularity, and are evaluated with the same detector choices. Values are mean $\pm $ standard deviation over five seeds. This experiment is an internal MAGIC-style ablation rather than a reproduction of the published MAGIC system.}}{table.caption.23}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.2.3}Evaluation on DARPA E3 Trace}{17}{subsubsection.5.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.2.4}Summary}{17}{subsubsection.5.2.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces {\color {DIFaddcolor}Repeated-run validation on DARPA E3 Trace. NIMBLE is retrained with five random seeds using the revised no-edge configuration and evaluated with the tuned iForest setting identified in Table \ref {tab:iforest_sensitivity_selected} (}\texttt  {{\color {DIFaddcolor}n\_estimators=200}}{\color {DIFaddcolor}, }\texttt  {{\color {DIFaddcolor}max\_samples=1.0}}{\color {DIFaddcolor}). Values are mean $\pm $ standard deviation over five training seeds.}}}{18}{table.caption.24}\protected@file@percent }
+\newlabel{tab:trace_multiseed}{{10}{18}{\DIFaddFL {Repeated-run validation on DARPA E3 Trace. NIMBLE is retrained with five random seeds using the revised no-edge configuration and evaluated with the tuned iForest setting identified in Table \ref {tab:iforest_sensitivity_selected} (}\texttt {\DIFaddFL {n\_estimators=200}}\DIFaddFL {, }\texttt {\DIFaddFL {max\_samples=1.0}}\DIFaddFL {). Values are mean $\pm $ standard deviation over five training seeds.}}{table.caption.24}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Ablation Study (RQ2)}{18}{subsection.5.3}\protected@file@percent }
+\newlabel{subsec:ablation}{{5.3}{18}{Ablation Study (RQ2)}{subsection.5.3}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.3.1}Macro-Architecture Ablation}{18}{subsubsection.5.3.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces {\color {DIFaddcolor}Revised default-configuration check after the additional rescue experiments. Values are mean $\pm $ standard deviation over five training seeds. These rows are the NIMBLE values used in Table \ref {tab:nimble_comparison}.}}}{19}{table.caption.25}\protected@file@percent }
+\newlabel{tab:revised_default_check}{{11}{19}{\DIFaddFL {Revised default-configuration check after the additional rescue experiments. Values are mean $\pm $ standard deviation over five training seeds. These rows are the NIMBLE values used in Table \ref {tab:nimble_comparison}.}}{table.caption.25}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces {\color {DIFdelcolor}\sout@orig {Ablation Study }}{\color {DIFaddcolor}Five-seed macro-architecture ablation }of {\color {DIFdelcolor}\sout@orig {Key Components in NIMBLE}}{\color {DIFaddcolor}GraphSAGE and denoising. To isolate these two factors, the optional edge-reconstruction head is disabled for all variants. Values are mean $\pm $ standard deviation over five training seeds.}}}{19}{table.caption.26}\protected@file@percent }
+\newlabel{tab:ablation}{{12}{19}{\DIFdelbeginFL \DIFdelFL {Ablation Study }\DIFdelendFL \DIFaddbeginFL \DIFaddFL {Five-seed macro-architecture ablation }\DIFaddendFL of \DIFdelbeginFL \DIFdelFL {Key Components in NIMBLE}\DIFdelendFL \DIFaddbeginFL \DIFaddFL {GraphSAGE and denoising. To isolate these two factors, the optional edge-reconstruction head is disabled for all variants. Values are mean $\pm $ standard deviation over five training seeds.}\DIFaddendFL }{table.caption.26}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {13}{\ignorespaces {\color {DIFaddcolor}Controlled ablations over corruption mode and pooling strategy. Values are mean $\pm $ standard deviation over five random seeds. Boldface marks the strongest mean within each dataset, with lower values preferred for FPR.}}}{20}{table.caption.27}\protected@file@percent }
+\newlabel{tab:reviewer_ablation}{{13}{20}{\DIFaddFL {Controlled ablations over corruption mode and pooling strategy. Values are mean $\pm $ standard deviation over five random seeds. Boldface marks the strongest mean within each dataset, with lower values preferred for FPR.}}{table.caption.27}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.3.2}{\color {DIFaddcolor}Controlled Corruption and Pooling Ablations}}{20}{subsubsection.5.3.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces {\color {DIFaddcolor}Controlled ablations over corruption mode and pooling strategy. Bars show mean values over five random seeds; whiskers show standard deviation.}}}{21}{figure.3}\protected@file@percent }
+\newlabel{fig:reviewer_ablation}{{3}{21}{\DIFaddFL {Controlled ablations over corruption mode and pooling strategy. Bars show mean values over five random seeds; whiskers show standard deviation.}}{figure.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {14}{\ignorespaces {\color {DIFaddcolor}DARPA E3 Trace corruption-mode ablation. Values are mean $\pm $ standard deviation over five training seeds under the controlled stress protocol.}}}{21}{table.caption.28}\protected@file@percent }
+\newlabel{tab:trace_corruption}{{14}{21}{\DIFaddFL {DARPA E3 Trace corruption-mode ablation. Values are mean $\pm $ standard deviation over five training seeds under the controlled stress protocol.}}{table.caption.28}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {15}{\ignorespaces {\color {DIFaddcolor}Empirical comparison between the original cyclic provenance construction and a first-seen DAG approximation on DARPA E3 Trace. The DAG approximation orients each edge from the lower first-seen node id to the higher first-seen node id, preserving node set and edge attributes but changing direction semantics. Values are mean $\pm $ standard deviation over five detector seeds using one fixed trained embedding model and the default iForest setting (}\texttt  {{\color {DIFaddcolor}n\_estimators=100}}{\color {DIFaddcolor}, }\texttt  {{\color {DIFaddcolor}contamination=auto}}{\color {DIFaddcolor}, }\texttt  {{\color {DIFaddcolor}max\_samples=auto}}{\color {DIFaddcolor}). This table isolates graph-construction effects under a detector-level stress test rather than training-seed variation or the tuned Trace protocol used in Table \ref {tab:trace_multiseed}.}}}{22}{table.caption.29}\protected@file@percent }
+\newlabel{tab:cycle_dag}{{15}{22}{\DIFaddFL {Empirical comparison between the original cyclic provenance construction and a first-seen DAG approximation on DARPA E3 Trace. The DAG approximation orients each edge from the lower first-seen node id to the higher first-seen node id, preserving node set and edge attributes but changing direction semantics. Values are mean $\pm $ standard deviation over five detector seeds using one fixed trained embedding model and the default iForest setting (}\texttt {\DIFaddFL {n\_estimators=100}}\DIFaddFL {, }\texttt {\DIFaddFL {contamination=auto}}\DIFaddFL {, }\texttt {\DIFaddFL {max\_samples=auto}}\DIFaddFL {). This table isolates graph-construction effects under a detector-level stress test rather than training-seed variation or the tuned Trace protocol used in Table \ref {tab:trace_multiseed}.}}{table.caption.29}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.3.3}Micro-Architecture Ablation}{22}{subsubsection.5.3.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {16}{\ignorespaces Impact of Neighborhood Aggregator Functions}}{23}{table.caption.30}\protected@file@percent }
+\newlabel{tab:aggregator_results}{{16}{23}{Impact of Neighborhood Aggregator Functions}{table.caption.30}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {17}{\ignorespaces Impact of {\color {DIFdelcolor}\sout@orig {Edge Reconstruction }}{\color {DIFaddcolor}edge reconstruction }on {\color {DIFdelcolor}\sout@orig {Performance}}{\color {DIFaddcolor}performance. Values are mean $\pm $ standard deviation over five training seeds.}}}{23}{table.caption.31}\protected@file@percent }
+\newlabel{tab:edge_recon_results}{{17}{23}{Impact of \DIFdelbeginFL \DIFdelFL {Edge Reconstruction }\DIFdelendFL \DIFaddbeginFL \DIFaddFL {edge reconstruction }\DIFaddendFL on \DIFdelbeginFL \DIFdelFL {Performance}\DIFdelendFL \DIFaddbeginFL \DIFaddFL {performance. Values are mean $\pm $ standard deviation over five training seeds.}\DIFaddendFL }{table.caption.31}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {18}{\ignorespaces {\color {DIFaddcolor}Wget-focused rescue and epoch-sweep checks. Values are mean $\pm $ standard deviation over five training seeds. The 5-epoch Gaussian/no-edge setting is retained as the revised Wget default because the longer 10/20-epoch sweeps did not improve mean F1.}}}{23}{table.caption.32}\protected@file@percent }
+\newlabel{tab:wget_rescue_sweep}{{18}{23}{\DIFaddFL {Wget-focused rescue and epoch-sweep checks. Values are mean $\pm $ standard deviation over five training seeds. The 5-epoch Gaussian/no-edge setting is retained as the revised Wget default because the longer 10/20-epoch sweeps did not improve mean F1.}}{table.caption.32}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {19}{\ignorespaces {\color {DIFaddcolor}Impact of representation readout used for downstream anomaly scoring.}}}{24}{table.caption.33}\protected@file@percent }
+\newlabel{tab:representation_readout}{{19}{24}{\DIFaddFL {Impact of representation readout used for downstream anomaly scoring.}}{table.caption.33}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {20}{\ignorespaces {\color {DIFaddcolor}iForest hyperparameter sensitivity on Wget and DARPA E3 Trace. We show the default setting and the strongest observed setting in a retrospective grid over }\texttt  {{\color {DIFaddcolor}n\_estimators}} {\color {DIFaddcolor}$\in \{50,100,200\}$, }\texttt  {{\color {DIFaddcolor}max\_samples}} {\color {DIFaddcolor}$\in \{\texttt  {auto},0.5,1.0\}$, and }\texttt  {{\color {DIFaddcolor}contamination}} {\color {DIFaddcolor}$\in \{\texttt  {auto},0.01,0.05,0.1\}$. Values are mean $\pm $ standard deviation over five detector seeds using fixed embeddings; training-seed variation for the selected Trace setting is reported separately in Table \ref {tab:trace_multiseed}.}}}{24}{table.caption.34}\protected@file@percent }
+\newlabel{tab:iforest_sensitivity_selected}{{20}{24}{\DIFaddFL {iForest hyperparameter sensitivity on Wget and DARPA E3 Trace. We show the default setting and the strongest observed setting in a retrospective grid over }\texttt {\DIFaddFL {n\_estimators}} \DIFaddFL {$\in \{50,100,200\}$, }\texttt {\DIFaddFL {max\_samples}} \DIFaddFL {$\in \{\texttt {auto},0.5,1.0\}$, and }\texttt {\DIFaddFL {contamination}} \DIFaddFL {$\in \{\texttt {auto},0.01,0.05,0.1\}$. Values are mean $\pm $ standard deviation over five detector seeds using fixed embeddings; training-seed variation for the selected Trace setting is reported separately in Table \ref {tab:trace_multiseed}.}}{table.caption.34}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Parameter Sensitivity Analysis (RQ3)}{24}{subsection.5.4}\protected@file@percent }
+\newlabel{subsec:sensitivity}{{5.4}{24}{Parameter Sensitivity Analysis (RQ3)}{subsection.5.4}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.4.1}Impact of Model Hyperparameters}{24}{subsubsection.5.4.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {21}{\ignorespaces Impact of Different Downstream Classifiers on NIMBLE Performance}}{25}{table.caption.35}\protected@file@percent }
+\newlabel{tab:classifier_impact}{{21}{25}{Impact of Different Downstream Classifiers on NIMBLE Performance}{table.caption.35}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.4.2}Sensitivity to Loss Balancing Term ($\lambda $)}{25}{subsubsection.5.4.2}\protected@file@percent }
+\newlabel{subsec:lambda_parameter}{{5.4.2}{25}{Sensitivity to Loss Balancing Term ($\lambda $)}{subsubsection.5.4.2}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.4.3}Robustness to Noise Injection Rate}{25}{subsubsection.5.4.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {22}{\ignorespaces Impact of $\lambda $ on Detection Performance}}{26}{table.caption.36}\protected@file@percent }
+\newlabel{tab:lambda_results}{{22}{26}{Impact of $\lambda $ on Detection Performance}{table.caption.36}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {23}{\ignorespaces Impact of Noise Rate on Performance and Efficiency}}{26}{table.caption.37}\protected@file@percent }
+\newlabel{tab:noiserate_full}{{23}{26}{Impact of Noise Rate on Performance and Efficiency}{table.caption.37}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.5}Efficiency and Resource Overhead}{26}{subsection.5.5}\protected@file@percent }
+\newlabel{subsec:overhead_analysis}{{5.5}{26}{Efficiency and Resource Overhead}{subsection.5.5}{}}
+\citation{zeng2022}
+\citation{zeng2022}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Limitations and Future Work}{27}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}False Positives from Unseen Benign Behaviors}{28}{subsection.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Data Quality and Benignity Assumptions}{28}{subsection.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Vulnerability to Log Integrity Attacks}{28}{subsection.6.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7}Conclusion}{28}{section.7}\protected@file@percent }
+\bibstyle{cas-model2-names}
+\bibdata{cas-refs}
+\bibcite{Alshamrani2019}{{1}{2019}{{Alshamrani et~al.}}{{Alshamrani, Myneni, Chowdhary and Huang}}}
+\@writefile{toc}{\contentsline {section}{\numberline {A}{\color {DIFaddcolor}Schematic GraphSAGE Update}}{29}{appendix.A}\protected@file@percent }
+\newlabel{app:graphsage_schematic}{{A}{29}{\DIFadd {Schematic GraphSAGE Update}}{appendix.A}{}}
+\newlabel{eq:graphsage_update}{{9}{29}{\DIFadd {Schematic GraphSAGE Update}}{equation.9}{}}
+\bibcite{Ayoade2020}{{2}{2020}{{Ayoade et~al.}}{{Ayoade, Akbar, Sahoo, Gao, Agarwal, Jee, Khan and Singhal}}}
+\bibcite{Baldi2012}{{3}{2012}{{Baldi}}{{}}}
+\bibcite{Du2017}{{4}{2017}{{Du et~al.}}{{Du, Li, Zheng and Srikumar}}}
+\bibcite{Gao2018a}{{5}{2018a}{{Gao et~al.}}{{Gao, Xiao, Li, Li, Jee, Wu, Kim, Kulkarni and Mittal}}}
+\bibcite{Gao2018}{{6}{2018b}{{Gao et~al.}}{{Gao, Xiao, Li, Xu, Kulkarni and Mittal}}}
+\bibcite{hamiltonInductiveRepresentationLearning2017}{{7}{2017}{{Hamilton et~al.}}{{Hamilton, Ying and Leskovec}}}
+\bibcite{han2020unicorn}{{8}{2020a}{{Han et~al.}}{{Han, Pasquier, Bates, Mickens and Seltzer}}}
+\bibcite{wget}{{9}{2020b}{{Han et~al.}}{{Han, Pasquier, Bates, Mickens and Seltzer}}}
+\bibcite{Hassan2018}{{10}{2018}{{Hassan et~al.}}{{Hassan, Aguse, Aguse, Bates and Moyer}}}
+\bibcite{Hossain2017}{{11}{2017}{{Hossain et~al.}}{{Hossain, Milajerdi, Wang, Eshete, Gjomemo, Sekar, Stoller and Venkatakrishnan}}}
+\bibcite{Hossain2020}{{12}{2020}{{Hossain et~al.}}{{Hossain, Sheikhi and Sekar}}}
+\bibcite{houGraphMAESelfSupervisedMasked2022}{{13}{2022}{{Hou et~al.}}{{Hou, Liu, Cen, Dong, Yang, Wang and Tang}}}
+\bibcite{Inam2023}{{14}{2023}{{Inam et~al.}}{{Inam, Chen, Goyal, Liu, Mink, Michael, Gaur, Bates and Hassan}}}
+\bibcite{Jeffrey2023}{{15}{2023}{{Jeffrey et~al.}}{{Jeffrey, Tan and Villar}}}
+\bibcite{jiaMAGICDetectingAdvanced2024}{{16}{2024}{{Jia et~al.}}{{Jia, Xiong, Nan, Zhang, Zhao and Wen}}}
+\bibcite{Lee2013}{{17}{2013}{{Lee et~al.}}{{Lee, Zhang and Xu}}}
+\bibcite{Li2021a}{{18}{2021}{{Li et~al.}}{{Li, Chen, Yang, Chen and Ruan}}}
+\bibcite{Liu2019}{{19}{2019}{{Liu et~al.}}{{Liu, Wen, Zhang, Jiang, Xing and Meng}}}
+\bibcite{Ma2016}{{20}{2016}{{Ma et~al.}}{{Ma, Zhang and Xu}}}
+\bibcite{manzoorStreamSpot2016}{{21}{2016a}{{Manzoor et~al.}}{{Manzoor, Milajerdi and Akoglu}}}
+\bibcite{streamspot}{{22}{2016b}{{Manzoor et~al.}}{{Manzoor, Milajerdi and Akoglu}}}
+\bibcite{Navarro2018}{{23}{2018}{{Navarro et~al.}}{{Navarro, Deruyver and Parrend}}}
+\bibcite{Pei2016}{{24}{2016}{{Pei et~al.}}{{Pei, Gu, Saltaformaggio, Ma, Wang, Zhang, Si, Zhang and Xu}}}
+\bibcite{ranok_2020_DARPA_E3}{{25}{2020}{{ranok}}{{}}}
+\bibcite{Shen2018}{{26}{2018}{{Shen et~al.}}{{Shen, Mariconti, Vervier and Stringhini}}}
+\bibcite{Tang2018}{{27}{2018}{{Tang et~al.}}{{Tang, Li, Li, Zhang, Jee, Xiao, Wu, Rhee, Xu and Li}}}
+\bibcite{Wang2020}{{28}{2020}{{Wang et~al.}}{{Wang, Ul~Hassan, Li, Jee, Yu, Zou, Rhee, Chen, Cheng, Gunter and Chen}}}
+\bibcite{Wang2025c}{{29}{2025}{{Wang et~al.}}{{Wang, Wang, Song, Chen and Zhang}}}
+\bibcite{Xu2016}{{30}{2016}{{Xu et~al.}}{{Xu, Wu, Li, Jee, Rhee, Xiao, Xu, Wang and Jiang}}}
+\bibcite{Yu2019}{{31}{2019}{{Yu et~al.}}{{Yu, Li and Jiang}}}
+\bibcite{zeng2022}{{32}{2022}{{Zengy et~al.}}{{Zengy, Wang, Liu, Chen, Liang, Chua and Chua}}}
+\bibcite{Zhang2025}{{33}{2025}{{Zhang et~al.}}{{Zhang, Su, Li and Zheng}}}
+\bibcite{zipperleProvenancebasedIntrusionDetection2023}{{34}{2023}{{Zipperle et~al.}}{{Zipperle, Gottwalt, Chang and Dillon}}}
+\csxdef{lastpage}{30}
+\gdef \@abspage@last{30}

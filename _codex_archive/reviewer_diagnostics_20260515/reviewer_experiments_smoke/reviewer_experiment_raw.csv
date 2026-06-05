@@ -1,0 +1,7 @@
+dataset,corruption,pooling,seed,checkpoint,train_time_s,peak_memory_mb,auc,precision,recall,f1,fpr,tp,fp,tn,fn
+streamspot,gaussian,global,0,reviewer_experiments_smoke\checkpoints\streamspot_gaussian_seed0.pt,43.31605625152588,3146.95068359375,0.9984999999999999,0.970873786407767,1.0,0.9852216743769564,0.03,100,3,97,0
+streamspot,gaussian,typed,0,reviewer_experiments_smoke\checkpoints\streamspot_gaussian_seed0.pt,43.31605625152588,3146.95068359375,0.9681,0.9595959595959596,0.95,0.9547738688467462,0.04,95,4,96,5
+streamspot,mask,global,0,reviewer_experiments_smoke\checkpoints\streamspot_mask_seed0.pt,41.221205711364746,3163.07275390625,0.9891,0.970873786407767,1.0,0.9852216743769564,0.03,100,3,97,0
+streamspot,mask,typed,0,reviewer_experiments_smoke\checkpoints\streamspot_mask_seed0.pt,41.221205711364746,3163.07275390625,0.9599,0.9693877551020408,0.95,0.9595959590960105,0.03,95,3,97,5
+streamspot,none,global,0,reviewer_experiments_smoke\checkpoints\streamspot_none_seed0.pt,41.0121910572052,3160.3603515625,0.9984999999999999,0.970873786407767,1.0,0.9852216743769564,0.03,100,3,97,0
+streamspot,none,typed,0,reviewer_experiments_smoke\checkpoints\streamspot_none_seed0.pt,41.0121910572052,3160.3603515625,0.9717,0.9693877551020408,0.95,0.9595959590960105,0.03,95,3,97,5

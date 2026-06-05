@@ -1,0 +1,2 @@
+dataset,corruption,pooling,auc_mean,auc_std,f1_mean,f1_std,precision_mean,precision_std,recall_mean,recall_std,fpr_mean,fpr_std,train_time_s_mean,train_time_s_std,peak_memory_mb_mean,peak_memory_mb_std
+wget,gaussian,typed,0.9328,,0.8888888883950617,,1.0,,0.8,,0.0,,52.544089794158936,,3750.39990234375,

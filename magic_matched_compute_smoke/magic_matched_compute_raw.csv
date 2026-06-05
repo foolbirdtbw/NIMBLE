@@ -1,0 +1,5 @@
+dataset,pipeline,pipeline_label,corruption,encoder,auxiliary_objective,pooling,detector,seed,epochs,num_hidden,num_layers,auc,precision,recall,f1,fpr,threshold,tp,fp,tn,fn
+streamspot,magic_style,MAGIC-style masked GAE,mask token,GCNII,attribute + edge reconstruction,global,iforest,0,1,256,4,0.979,0.9523809523809523,1.0,0.975609756097561,0.05,0.08234638982161668,100,5,95,0
+streamspot,magic_style,MAGIC-style masked GAE,mask token,GCNII,attribute + edge reconstruction,global,knn,0,1,256,4,0.9994999999999999,0.9900990099009901,1.0,0.9950248756218906,0.01,8.943023551783016,100,1,99,0
+streamspot,nimble,NIMBLE,Gaussian feature corruption,GraphSAGE,attribute denoising + weighted edge reconstruction,global,iforest,0,1,256,4,0.988,0.9523809523809523,1.0,0.975609756097561,0.05,0.07147285746467769,100,5,95,0
+streamspot,nimble,NIMBLE,Gaussian feature corruption,GraphSAGE,attribute denoising + weighted edge reconstruction,global,knn,0,1,256,4,0.9996,0.9900990099009901,1.0,0.9950248756218906,0.01,7.083857347962308,100,1,99,0

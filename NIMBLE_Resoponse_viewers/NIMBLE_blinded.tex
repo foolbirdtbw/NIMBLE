@@ -1,0 +1,1180 @@
+% 
+% Copyright 2019-2020 Elsevier Ltd
+% 
+% This file is part of the 'CAS Bundle'.
+% --------------------------------------
+% 
+% It may be distributed under the conditions of the LaTeX Project Public
+% License, either version 1.2 of this license or (at your option) any
+% later version.  The latest version of this license is in
+%    http://www.latex-project.org/lppl.txt
+% and version 1.2 or later is part of all distributions of LaTeX
+% version 1999/12/01 or later.
+% 
+% The list of all files belonging to the 'CAS Bundle' is
+% given in the file `manifest.txt'.
+% 
+% Template article for cas-dc documentclass for 
+% double column output.
+
+%\documentclass[a4paper,fleqn,longmktitle]{cas-dc}
+\documentclass[preprint,review,a4paper,fleqn,12pt]{cas-dc}
+\usepackage[authoryear]{natbib}
+% \usepackage[authoryear,longnamesfirst]{natbib}
+% --- 基础宏包 ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+% \usepackage{geometry}
+\usepackage{newtxtext}     % 使用学术界常用的 Times New Roman 字体
+\usepackage{tabularx}
+% --- 图片和表格位置 ---
+\usepackage{float}
+\restylefloat{figure}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{graphicx}
+
+% --- 数学宏包 (核心部分) ---
+\usepackage{amsmath}   % 提供高级数学排版环境 (如 equation, align)
+\usepackage{amssymb}   % 提供数学符号 (如 \mathbb, \mathcal)
+\usepackage{amsfonts}  % 提供数学字体
+\usepackage{bm}        % 提供粗体数学符号 (如向量 \boldsymbol{\delta})
+
+% --- 排版优化 ---
+% \usepackage{parskip}   % 段落之间增加空行，而不是首行缩进
+\usepackage{hyperref}  % 生成超链接 (公式跳转、引用跳转)
+
+% ---use for algorithm ---
+\usepackage{algorithm}
+\usepackage{algorithmic}
+% \usepackage{amsmath}
+% \usepackage{amssymb}
+%%%Author definitions
+\def\tsc#1{\csdef{#1}{\textsc{\lowercase{#1}}\xspace}}
+\tsc{WGM}
+\tsc{QE}
+\tsc{EP}
+\tsc{PMS}
+\tsc{BEC}
+\tsc{DE}
+%%%
+
+% Uncomment and use as if needed
+%\newtheorem{theorem}{Theorem}
+%\newtheorem{lemma}[theorem]{Lemma}
+%\newdefinition{rmk}{Remark}
+%\newproof{pf}{Proof}
+%\newproof{pot}{Proof of Theorem \ref{thm}}
+
+% Suppress ORCID(s) in footnote
+\let\printorcid\relax
+
+\begin{document}
+\let\WriteBookmarks\relax
+\def\floatpagepagefraction{1}
+\def\textpagefraction{.001}
+
+% Short title
+\shorttitle{NIMBLE}
+\shortauthors{Anonymous Author(s)}
+
+\author[1]{Anonymous Author(s)}
+
+\affiliation[1]{organization={Anonymous Institution},
+    city={Anonymous City},
+    country={Anonymous Country}}
+
+% Main title of the paper
+\title [mode = title]{NIMBLE: A Modular Self-Supervised GraphSAGE Framework for Deployable Provenance Anomaly Detection}                      
+
+
+% Here goes the abstract
+
+\begin{abstract}
+Provenance graphs are effective for host-based intrusion detection because they encode interactions among system entities, but practical anomaly detection still requires clear separation between representation learning, anomaly scoring, and deployment-time thresholding. We present NIMBLE, a modular self-supervised GraphSAGE framework fitted on benign provenance graphs and paired with a downstream outlier detector. NIMBLE supports configurable attribute corruption, optional edge reconstruction, pooled graph-level or node-level readout, and frozen-embedding scoring with Isolation Forest. We evaluate two thresholding protocols: a strict benign-quantile threshold selection (BQTS) protocol that uses only held-out benign validation scores before blind testing, and a label-tuned protocol reported only as an upper-bound reference for comparison with prior public benchmarks. Under BQTS, StreamSpot preserves F1 with little loss (98.21\% $\pm$ 0.96\%), and a pre-specified Trace benign-alert-budget setting reaches 98.00\% $\pm$ 0.18\% F1 with 96.09\% $\pm$ 0.34\% precision; Wget remains configuration-sensitive under the default benign-q0.95 setting. Under five-seed label-tuned upper-bound reporting, NIMBLE obtains 98.52\% $\pm$ 0.49\% F1 on StreamSpot, 98.30\% $\pm$ 0.25\% F1 with 0.38\% $\pm$ 0.06\% FPR on DARPA E3 Trace, and 84.96\% $\pm$ 3.64\% F1 on Unicorn Wget. Ablations show that GraphSAGE is the dominant architectural contributor, denoising and edge reconstruction are dataset-dependent regularizers rather than universally beneficial components, and detector choice remains important. The resulting contribution is a practical, batch-memory-efficient provenance representation pipeline that decouples graph encoding from anomaly scoring while making deployment-time thresholding explicit and auditable.
+\end{abstract}
+
+\begin{keywords}
+% quadrupole exciton \sep polariton \sep \WGM \sep \BEC
+Provenance-based Intrusion Detection \sep Graph Neural Networks \sep Self-Supervised Learning \sep Anomaly Detection \sep Advanced Persistent Threat (APT) Detection
+\end{keywords}
+
+
+\maketitle
+
+\section{Introduction}
+In recent years, the complexity and volume of cyberattacks have increased, with Advanced Persistent Threats (APTs) posing a particularly severe challenge to organizational security. Unlike traditional ``smash-and-grab'' attacks, APT actors utilize sophisticated obfuscation techniques and ``living-off-the-land'' tactics to evade detection, often maintaining residence within a host for months before achieving their objectives \citep{Navarro2018}. An example of an APT attack (the Pine Backdoor) is illustrated in Figure \ref{fig:apt_example}.
+
+Traditional Host-based and Network-based Intrusion Detection Systems (HIDS/NIDS), which typically rely on individual log events or traffic signatures, often struggle to correlate these dispersed malicious activities. This failure not only leaves systems vulnerable to data exfiltration but also results in significant economic losses \citep{zipperleProvenancebasedIntrusionDetection2023}.
+
+Data Provenance has emerged as a fundamental paradigm for system observability. By modeling system execution as a \emph{directed graph} (commonly idealized as a DAG through entity versioning in the literature), provenance tracking explicitly maps the information flow and causal relationships among system entities (e.g. processes, files and sockets) \citep{Li2021a}. \citet{Inam2023} propose that compared to flat audit logs, provenance graphs provide rich semantic information and causal context, allowing security analysts to reconstruct the entire narrative of an attack rather than viewing isolated events.
+
+Anomaly detection has emerged as a dominant methodology in intrusion detection, complementing traditional signature-based approaches. Although signature-based methods offer high precision for known threats, they are fundamentally reactive and incapable of detecting zero-day attacks or novel APT variants \citep{Alshamrani2019}. Anomaly-based PIDS, in contrast, aim to model historical benign behavior patterns and identify deviations, theoretically enabling the detection of previously unknown malicious vectors \citep{Jeffrey2023}.
+
+Despite the theoretical advantages of anomaly-based PIDS, deploying them at scale in dynamic host environments remains challenging due to a critical trade-off between detection capability and computational efficiency.
+
+First, simple statistical or rule-based models are computationally efficient, but do not capture the complex, long-range structural dependencies inherent in provenance graphs \citep{Zhang2025}. Lacking a deep structural context, these models struggle to distinguish between sophisticated attack paths and complex benign administrative tasks, resulting in high false-alarm rates that overwhelm security analysts.
+
+Second, while recent graph learning approaches (such as Graph Neural Networks) attempt to solve this by modeling the full graph topology, they often incur prohibitive computational costs \citep{jiaMAGICDetectingAdvanced2024,Wang2025c}. Analyzing provenance graphs—which can grow to millions of nodes and edges daily on a single host—using deep graph encoders requires massive memory and training time. This computational burden creates a bottleneck for real-time detection, often forcing a compromise where structural richness is sacrificed for speed or detection latency becomes unacceptable.
+
+This paper proposes NIMBLE, a modular self-supervised one-class intrusion/anomaly detection framework for provenance graphs. The encoder and downstream detector are fitted only on benign data. For deployment-style thresholding, we use BQTS: a held-out benign validation stream sets the fixed anomaly threshold before blind testing, so the operator does not need attack examples or attack labels after collecting trusted benign logs. Separately, because prior public-benchmark reports commonly use label-aware thresholded metrics, we also report precision-recall-curve thresholds as an upper-bound benchmark reference, not as the deployment protocol. NIMBLE combines GraphSAGE-based representation learning, configurable attribute corruption, optional structure reconstruction, and downstream iForest scoring to make each design choice inspectable. We do not treat inductiveness as synonymous with lightweight deployment: the training stage still uses a multi-layer GraphSAGE encoder, whereas much of the inference-time efficiency comes from freezing the encoder and applying a simple detector in embedding space.
+
+\begin{figure*}[t] 
+    \centering
+    \includegraphics[width=0.9\textwidth]{figs/intro_apt_example.pdf}
+    \caption{The ``Pine Backdoor'' case: the attackers initially gained a foothold via a malicious browser extension and subsequently attempted stealth techniques such as fileless memory execution and process injection. When these techniques failed due to environmental constraints, the attackers did not rigidly adhere to their original plan. Instead, they promptly reverted to a relatively conventional yet effective approach—writing the malware to disk and executing it directly—to maintain access and carry out their core mission of internal network reconnaissance. } \label{fig:apt_example}
+\end{figure*}
+
+NIMBLE’s design targets three pragmatic goals: (1) learning provenance-graph representations from benign training data and supporting a strict benign-validation threshold protocol for deployment; (2) exposing the effects of configurable representation choices, including attribute corruption, pooling/readout, and optional structure reconstruction; and (3) enabling batch-wise memory-efficient training together with lightweight inference through frozen embeddings and a simple downstream detector. The repeated-run results show that NIMBLE is competitive on StreamSpot, strong on DARPA E3 Trace after the revised no-edge configuration and explicit iForest setting, and more variable on Unicorn Wget. Its main value is therefore modularity: representation fitting, benign-validation thresholding, pooling/readout, and detector scoring can be inspected separately, while the deployed scoring stage remains lightweight.
+
+Our main contributions are as follows:
+\begin{itemize}
+    \item We introduce NIMBLE as a modular self-supervised provenance-graph framework in which representation fitting, detector fitting, and threshold selection are separated. BQTS provides a strict benign-validation thresholding protocol for deployment-style evaluation without attack examples.
+    \item We implement a GraphSAGE-based representation learner that supports configurable feature corruption and an optional structure-reconstruction objective, and we evaluate these choices rather than treating any single corruption or auxiliary loss as universally optimal.
+    \item We provide repeated-run evidence, matched-compute MAGIC-style comparison, and component-level ablations showing that GraphSAGE is the dominant representation contributor, denoising and edge reconstruction are dataset-dependent regularizers, and downstream detector settings materially affect final performance.
+    \item We separate representation learning from decision making by freezing the encoder and applying iForest at inference time; this makes the deployed scoring stage lightweight and auditable, even though training still requires multi-layer graph encoding.
+\end{itemize}
+
+The core design choice in NIMBLE is to confine expensive graph representation learning to offline or batch-wise pretraining, after which inference uses fixed embeddings, a simple detector, and an explicitly defined benign-validation threshold. We therefore describe the method as self-supervised representation pretraining with lightweight scoring and BQTS deployment thresholding, rather than as a universal accuracy replacement for prior graph-pretraining systems.
+\section{Related Work}
+
+Research on Provenance-based Intrusion Detection Systems (PIDS) has evolved from rule-based heuristics to sophisticated machine-learning models. We categorize existing literature into three streams: Rule-based and Tag-propagation methods, Learning-based Anomaly Detection, and Graph Summarization for Scalability.
+
+\subsection{Rule-based and Tag-propagation Approaches}
+Early PIDS relied on defining explicit detection logic on provenance graphs. Rule-based systems, such as AIQL \citep{Gao2018} and SAQL \citep{Gao2018a}, introduced domain-specific query languages enabling security experts to define patterns (rules) for attack detection. While effective for known attack patterns, these methods lack generalization to novel variants and require continuous manual rule updates.
+
+Tag-propagation approaches, such as SLEUTH \citep{Hossain2017} and MORSE \citep{Hossain2020}, assign confidentiality or trustworthiness tags to system entities and propagate them through the graph based on information flow policies. While SLEUTH demonstrates high detection rates, it suffers from the ``dependency explosion'' problem, where tags propagate to unrelated entities, leading to high false-alarm rates. MORSE attempts to mitigate this via tag attenuation and decay, but these heuristics still struggle to model complex, long-term benign system evolution without explicit learning. Unlike these methods, NIMBLE adopts a learning-based approach to automatically capture benign behavior distributions without manual policy tuning.
+
+\subsection{Learning-based Anomaly Detection}
+To address the rigidity of rules, recent research has shifted toward anomaly detection, utilizing Sequence Learning or Graph Embeddings.
+
+\textbf{Sequence and Path Learning:} Approaches like DeepLog \citep{Du2017} and Tiresias \citep{Shen2018} model system execution as sequences of events, utilizing LSTMs to predict the next event and flagging deviations as anomalies. While efficient for linear logs, these methods often treat events in isolation or simple chains, failing to capture the rich, non-sequential structural context inherent in provenance DAGs. NeedleHunter \citep{Yu2019} and ProvDetector \citep{Wang2020} attempt to incorporate structure by extracting paths from the graph. ProvDetector, for instance, extracts rare paths and embeds them using Word2Vec before applying outlier detection (LOF). However, path extraction can miss multi-branching causal dependencies critical for detecting complex APTs.
+
+\textbf{Graph Embeddings and GNNs:} To capture full structural semantics, methods like Log2Vec \citep{Liu2019} and approaches by \citet{Ayoade2020} utilize graph embedding techniques (e.g., Node2Vec) to project nodes into continuous vector spaces. Some supervised models train classifiers (e.g., Random Forest) on these embeddings to detect malicious subgraphs. However, these supervised methods rely heavily on labeled attack data, which is scarce and rarely covers the diversity of TTPs. Unsupervised attempts, such as clustering-based methods \citep{Pei2016}, often struggle with high false positives due to the difficulty in distinguishing rare benign administrative tasks from actual attacks. MAGIC \citep{jiaMAGICDetectingAdvanced2024} is the closest recent graph-pretraining baseline because it uses masked graph representation learning on the same benchmark family. NIMBLE is positioned as a practical GraphSAGE-based modular alternative to this masked-autoencoder line. It differs by using configurable continuous feature corruption, a GraphSAGE encoder, optional edge reconstruction, decoupled iForest scoring, and an explicit BQTS deployment-threshold protocol; Section 5 makes this comparison explicit with a component-wise table and matched-compute MAGIC-style ablation. Because NIMBLE corrupts node attributes directly, structure awareness is encouraged indirectly through neighborhood aggregation and the optional edge-reconstruction objective rather than through adversarial topology perturbation.
+
+\subsection{Scalability and Graph Summarization}
+A major bottleneck for PIDS is the sheer volume of provenance data, which can reach Terabytes per day. To mitigate computational costs, prior works focus on \textit{Graph Summarization}---reducing the data before analysis.
+
+Simplification and grouping strategies, such as LogGC \citep{Lee2013} and ProTracer \citep{Ma2016}, reduce log size by garbage-collecting temporary events or partitioning long-running processes. Causality-Preserving Reduction (CPR) \citep{Xu2016} aggregates ``shadowed'' events that do not alter the reachability of the graph. Template-based methods like NodeMerge \citep{Tang2018} and Winnower \citep{Hassan2018} compress graphs by identifying frequent repetitive structures in cluster environments.
+
+While these methods reduce storage and memory overhead, they are preprocessing steps that may inadvertently discard subtle semantic cues required for detection. Furthermore, heavy graph learning models applied to even summarized graphs remain computationally expensive for real-time inference. NIMBLE addresses the efficiency ``trilemma'' not just by data reduction, but by decoupling representation learning (via a GraphSAGE encoder trained offline or batch-wise) from decision-making (via iForest), enabling scalable scoring without treating the full training pipeline as lightweight.
+
+\section{Background}
+\subsection{Provenance Graph}
+A provenance graph is a formal and structured representation of all dynamic and static entities within a system, where subjects—the active entities such as processes, threads, or users that initiate actions—and objects—the passive entities such as files, sockets, memory segments, or registry keys that are acted upon—are both modeled as nodes\citep{Li2021a}. The interactions between these entities are captured as events, each defined by a precise quadruple comprising the subject, the object, a timestamp, and the specific operation performed (e.g., read, write, execute, or connect). These events are represented as directed edges connecting the corresponding subject and object nodes. The graph thereby forms a complete historical record, denoted as $G=(\mathcal{V},\mathcal{E},\mathcal{A},\mathcal{R})$, where $\mathcal{A}$ and $\mathcal{R}$ provide
+node and edge attributes, respectively. Let $\mathbf{X}\in \mathbb{R}^{|\mathcal{V}|\times d_v}$ denote the node feature matrix
+(e.g., one-hot node types) and $\mathbf{E}\in \mathbb{R}^{|\mathcal{E}|\times d_e}$ denote the edge feature matrix (e.g., one-hot edge types). Crucially, this model supports multiple distinct edges between the same pair of nodes to accurately reflect repeated or different operations occurring at separate times, enabling detailed forensic analysis, causality tracking, and security monitoring across diverse operating system environments.
+
+Although theoretical provenance models are often defined as DAGs to enforce strict causality, real-world audit logs (e.g., from CamFlow or SystemTap) may contain cycles due to bidirectional communication, mutable objects, or socket interactions. In this work, we adopt a practical single-node-per-entity representation with multi-edge support and timestamp aggregation, which may admit cycles. Since our GraphSAGE encoder performs inductive neighborhood aggregation without requiring topological ordering, such cycles are handled naturally without special preprocessing. This design aligns with many deployed PIDS systems while retaining the security-relevant interaction semantics used by the detector; Section 5 empirically contrasts this cyclic construction with a first-seen DAG approximation.
+
+\subsection{Autoencoder}
+
+An autoencoder learns an encoder $f_\theta: \mathcal{X}\rightarrow\mathcal{Z}$ and decoder $g_\phi:\mathcal{Z}\rightarrow\mathcal{X}$ so that $\hat{\mathbf{x}}=g_\phi(f_\theta(\mathbf{x}))$ reconstructs the input under a reconstruction loss $\mathcal{L}(\mathbf{x},\hat{\mathbf{x}})$ \citep{Baldi2012}. In NIMBLE, this idea is used as a self-supervised pretraining signal rather than as the final anomaly score: the GraphSAGE encoder learns representations by reconstructing clean node attributes from corrupted inputs, and a separate downstream detector scores the resulting embeddings. This distinction is important because the deployment threshold is set on detector scores rather than raw reconstruction error.
+
+\section{System Design}
+\subsection*{Overview}
+\begin{figure*}[thbp] \centering
+    \includegraphics[width=\textwidth,height=0.6\textwidth]{figs/system_architecture.pdf}
+    \caption{Overview of the NIMBLE architecture, consisting of graph construction, self-supervised learning, and inference stages.} \label{fig:architecture}
+\end{figure*}
+This framework is designed as a provenance-based anomaly-detection pipeline with self-supervised pretraining on benign training data and downstream outlier scoring. Figure \ref{fig:architecture} summarizes the workflow: raw audit logs are converted into semantically rich provenance graphs, and a self-supervised Graph Neural Network (GNN) then learns the topological dependencies and attribute patterns that characterize normal system behavior. The overall architecture is organized into three stages: \textit{Data and Graph Construction}, \textit{Self-Supervised Representation Learning}, and \textit{Inference and Evaluation}.
+
+\subsection{Data and Graph Construction Stage}
+
+
+In the initial Data and Graph Construction Stage, the system ingests the audit logs. A parsing module extracts critical entities and their interaction events to construct a directed heterogeneous information network, formally denoted as $G = (\mathcal{V}, \mathcal{E}, \mathcal{A}, \mathcal{R})$. Here, $\mathcal{V}$ represents the set of system entities (nodes), and $\mathcal{E}$ denotes the set of edges representing causal dependencies. The detailed information is shown in Table \ref{tab:graph_taxonomy}.
+To make the resulting provenance graphs computationally tractable while preserving their security-relevant semantics, the construction pipeline applies three concrete preprocessing operations. First, we normalize and deduplicate entities by mapping each unique system object identifier (e.g., process, file, or network flow identifiers) to a single node, thereby preventing redundant node creation for repeated log references. Second, we reduce graph density by merging duplicate edges: for any node pair (u,v), multiple edges of the same interaction type are aggregated into one, retaining the most recent timestamp or averaging attributes if needed. This removes repetitive records while maintaining causal relations, though it sacrifices some temporal granularity in exchange for computational efficiency. Third, we apply lightweight filtering and abstraction by retaining only recognized security-relevant entity/event categories and mapping raw event semantics into a finite set of node/edge types.
+After constructing $G$, we transform its discrete typed attributes into neural input features. Specifically, node types in $\mathcal{A}$ and edge types in $\mathcal{R}$ are encoded as one-hot vectors and stored as feature tensors (i.e., $\mathbf{X}\in\mathbb{R}^{|\mathcal{V}|\times d_v}$ for nodes and $\mathbf{E}\in\mathbb{R}^{|\mathcal{E}|\times d_e}$ for edges), which serve as the initial representations fed into the GNN encoder. This conversion bridges structured provenance graphs and downstream representation learning, enabling subsequent denoising pretraining and anomaly scoring.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\caption{Taxonomy of Nodes and Edges in the Provenance Graph}
+\label{tab:graph_taxonomy}
+\begin{tabularx}{\linewidth}{l l X}
+\toprule
+\textbf{Category} & \textbf{Type} & \textbf{Description / Operations} \\
+\midrule
+\textbf{Nodes} ($\mathcal{V}$)
+& Process ($v_{proc}$) & System executable instances \\
+& File ($v_{file}$)    & Data files, directories, resources \\
+& Socket ($v_{sock}$)  & Network connections (IP/Port pairs) \\
+\midrule
+\textbf{Edges} ($\mathcal{E}$)
+& File Interaction     & \textit{read, write, open, close, unlink, execute} \\
+& Network Interaction  & \textit{send, recv, connect, bind, accept} \\
+& Process Interaction  & \textit{fork, clone, spawn, terminate} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+To initialize the graph for deep learning, type information for both nodes and edges is encoded using one-hot vectors. Specifically, for a node $v \in \mathcal{V}$ of type $a_i \in \mathcal{A}$, its initial feature vector $\mathbf{x}_v \in \{0,1\}^{|\mathcal{A}|}$ is defined such that the $i$-th entry is $1$ and all others are $0$. Similarly, edge features $\mathbf{e}_{uv}$ are initialized based on relation types, providing the necessary structural priors for subsequent processing.
+
+
+\subsection{Self-Supervised Representation Learning Stage}
+\label{sec:self_supervised}
+
+\paragraph{Motivation.}
+Provenance graphs derived from system logs rarely come with complete and reliable attack labels, especially at the entity level.
+To reduce reliance on attack labels during representation fitting and to learn a reliable characterization of benign behaviors, we pretrain a graph encoder in a self-supervised
+manner using a denoising reconstruction paradigm. The key idea is to corrupt a subset of node attributes and train the model to recover
+both node semantics and interaction structure from the remaining graph context.
+
+\subsubsection{Noise Injection and Graph Encoding}
+\label{sec:noise_encoding}
+
+Let $G=(\mathcal{V},\mathcal{E},\mathcal{A},\mathcal{R})$ be a provenance graph, where $\mathcal{A}$ and $\mathcal{R}$ provide
+node and edge attributes, respectively. Let $\mathbf{X}\in \mathbb{R}^{|\mathcal{V}|\times d_v}$ denote the node feature matrix
+(e.g., one-hot node types) and $\mathbf{E}\in \mathbb{R}^{|\mathcal{E}|\times d_e}$ denote the edge feature matrix (e.g., one-hot edge types).
+In each training iteration, we randomly select a subset of nodes $\mathcal{V}_{\text{noise}}\subset\mathcal{V}$ with ratio $\rho\in(0,1)$ (corresponding to \texttt{mask\_rate} / \texttt{noise\_rate} in the implementation) and inject Gaussian noise with standard deviation $\sigma>0$ (corresponding to \texttt{noise\_std}) into their feature encodings. Although the raw node types are categorical, their one-hot vectors are treated as continuous inputs during pretraining; the corruption therefore acts on the continuous encoding rather than on a discrete label space. This continuous approximation allows for simple gradient-based optimization of the reconstruction objective via Scaled Cosine Error, following the masked graph autoencoder literature \citep{houGraphMAESelfSupervisedMasked2022}:
+\begin{equation}
+{
+\tilde{\mathbf{x}}_v=
+\begin{cases}
+\mathbf{x}_v+\boldsymbol{\delta}_v,\quad \boldsymbol{\delta}_v\sim\mathcal{N}(\mathbf{0},\sigma^2\mathbf{I}), & v\in \mathcal{V}_{\text{noise}},\\
+\mathbf{x}_v, & v\in \mathcal{V}\setminus\mathcal{V}_{\text{noise}}.
+\end{cases}}
+\label{eq:gaussian_noise}
+\end{equation}
+
+This denoising setup is intended to reduce over-reliance on exact local attributes and to force the encoder to use graph context when reconstructing corrupted node types. Our ablation results show that the denoising objective is associated with lower false-positive rates on noisy benchmarks, but they do not by themselves prove a universal causal mechanism for every APT evasion strategy. We therefore interpret denoising as a regularizer against feature corruption, not as a complete defense against adversarial mimicry or topology spoofing.
+
+
+\begin{algorithm}[t]
+\caption{Gaussian Noise Injection on Node Features}
+\label{alg:gaussian_noise_injection}
+\begin{algorithmic}[1]
+\REQUIRE Node features $\mathbf{X}\in\mathbb{R}^{N\times d_v}$, noise ratio $\rho\in(0,1)$, noise std $\sigma>0$
+\ENSURE Noisy features $\tilde{\mathbf{X}}\in\mathbb{R}^{N\times d_v}$ and index sets $(\mathcal{V}_{\text{noise}},\mathcal{V}\setminus\mathcal{V}_{\text{noise}})$
+\STATE Sample a random permutation $\pi$ of $\{1,\dots,N\}$
+\STATE $N_{\text{noise}}\leftarrow \lfloor \rho N \rfloor$
+\STATE $\mathcal{V}_{\text{noise}}\leftarrow \{\pi_1,\dots,\pi_{N_{\text{noise}}}\}$,\quad $\mathcal{V}\setminus\mathcal{V}_{\text{noise}}\leftarrow \{\pi_{N_{\text{noise}}+1},\dots,\pi_N\}$
+\STATE $\tilde{\mathbf{X}}\leftarrow \mathbf{X}$
+\STATE Sample $\Delta\in\mathbb{R}^{N_{\text{noise}}\times d_v}$ with i.i.d. entries $\sim\mathcal{N}(0,\sigma^2)$
+\STATE $\tilde{\mathbf{X}}[\mathcal{V}_{\text{noise}}] \leftarrow \mathbf{X}[\mathcal{V}_{\text{noise}}] + \Delta$
+\STATE \textbf{return} $\tilde{\mathbf{X}}$, $(\mathcal{V}_{\text{noise}},\mathcal{V}\setminus\mathcal{V}_{\text{noise}})$
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{GraphSAGE encoder.}
+We employ a multi-layer GraphSAGE encoder with $L$ layers. Let $\mathbf{h}_v^{(0)}=\tilde{\mathbf{x}}_v$ be the noisy input feature. At layer $l\in\{1,\dots,L\}$, GraphSAGE updates node representations by aggregating neighborhood information, following the inductive neighborhood-aggregation principle of GraphSAGE \citep{hamiltonInductiveRepresentationLearning2017}. To keep the main text focused, we move the schematic update expression used in this work to Appendix \ref{app:graphsage_schematic}; the expression is intended as a high-level description of message flow rather than a verbatim DGL implementation.
+
+\paragraph{Cross-layer concatenation for pretraining.}
+To capture multi-granularity semantics, we concatenate intermediate layer representations to form a training embedding:
+\begin{equation}
+\mathbf{h}_{v,\text{train}} = \text{Concat}\big(\mathbf{h}_v^{(1)},\dots,\mathbf{h}_v^{(L)}\big).
+\label{eq:cross_layer_concat}
+\end{equation}
+This concatenation is used only for the pretraining objectives. During inference, we use the final-layer embedding $\mathbf{h}_{v,\text{final}}=\mathbf{h}_v^{(L)}$ for efficiency. This is an empirical accuracy-efficiency trade-off rather than a theorem: residual or skip connections can help preserve lower-level information, but they do not imply exact equivalence between concatenated embeddings and the final layer.
+
+\subsubsection{Joint Optimization Objective}
+\label{sec:joint_objective}
+
+We optimize the encoder using two complementary self-supervised tasks: attribute denoising and structure reconstruction.
+
+\paragraph{(1) Attribute denoising with SCE loss.}
+A decoder maps $\mathbf{h}_{v,\text{train}}$ back to the original feature space, producing $\hat{\mathbf{x}}_v$.
+We apply the reconstruction loss \emph{only} on corrupted nodes $v\in\mathcal{V}_{\text{noise}}$.
+Following GraphMAE-style masked graph autoencoder training \citep{houGraphMAESelfSupervisedMasked2022}, we employ the Scaled Cosine Error (SCE) with exponent $\alpha\ge 1$
+(corresponding to \texttt{alpha\_l}):
+\begin{equation}
+\mathcal{L}_{\text{attr}} =
+\frac{1}{|\mathcal{V}_{\text{noise}}|}\sum_{v\in\mathcal{V}_{\text{noise}}}
+\left(1-\frac{\hat{\mathbf{x}}_v^\top \mathbf{x}_v}{\|\hat{\mathbf{x}}_v\|_2\,\|\mathbf{x}_v\|_2}\right)^{\alpha}.
+\label{eq:sce_loss}
+\end{equation}
+Uncorrupted nodes receive no direct attribute-reconstruction loss. They nevertheless influence the gradients indirectly through message passing to corrupted neighbors and through the auxiliary structure loss below.
+
+\paragraph{(2) Structure reconstruction with BCE loss.}
+To regularize embeddings to be structure-aware, we train an edge-existence predictor on sampled node pairs.
+Let $\mathcal{E}_{\text{pos}}\subseteq\mathcal{E}$ be a set of sampled positive edges and $\mathcal{E}_{\text{neg}}$ be a set of sampled negative pairs obtained by sampling ordered non-edge pairs over $\mathcal{V}$. This uniform scheme is a pragmatic approximation for directed provenance graphs; it avoids label leakage but may under represent hard negatives, which is one reason we avoid over-claiming structural robustness. For any sampled pair $(u,v)$, we compute:
+\begin{equation}
+{p_{uv}=\sigma\Big(\text{MLP}\big([\mathbf{h}_{u,\text{train}}\;\|\;\mathbf{h}_{v,\text{train}}]\big)\Big),}
+\label{eq:edge_pred}
+\end{equation}
+and optimize the binary cross-entropy objective:
+\begin{equation}
+{\mathcal{L}_{\text{struct}} =
+-\mathbb{E}_{(u,v)\sim\mathcal{E}_{\text{pos}}}[\log p_{uv}]
+-\mathbb{E}_{(u,v)\sim\mathcal{E}_{\text{neg}}}[\log(1-p_{uv})].}
+\label{eq:bce_struct}
+\end{equation}
+
+\paragraph{Overall objective.}
+The total combined loss function for end-to-end optimization is:
+\begin{equation}
+    {\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{attr}} + \lambda \mathcal{L}_{\text{struct}}}
+    \label{eq:total_loss}
+\end{equation}
+where $\lambda \ge 0$ is a non-negative scalar hyperparameter that balances attribute reconstruction against structure reconstruction; in our experiments $\lambda$ is drawn from the range $\{0.1, 0.5, 1.0, 5.0, 10.0\}$ and the default value is $\lambda = 0.5$. Section~\ref{subsec:lambda_parameter} discusses representative settings rather than claiming a label-free model-selection protocol.
+
+\paragraph{Strength of the joint design.}
+$\mathcal{L}_{\text{attr}}$ encourages recovery of corrupted node types from context, while $\mathcal{L}_{\text{struct}}$ encourages the embeddings to distinguish observed interactions from sampled non-edges. Together, these losses aim to capture both semantic type information and interaction patterns. We describe this as structure-aware representation learning, not as proof that the pooled graph representation preserves every topological detail of the original provenance graph.
+
+\subsection{Inference and Evaluation Stage} \label{sec:Inference}
+
+In the final Inference and Evaluation Stage, the parameters of the trained GraphSAGE encoder $\Theta^*$ are frozen. To reduce storage and latency, training uses cross-layer concatenation $\mathbf{h}_{v,\text{train}} = \text{Concat}(\mathbf{h}_v^{(1)}, \dots, \mathbf{h}_v^{(L)})$, whereas inference uses only the final-layer representation $\mathbf{h}_{v,\text{final}} = \mathbf{h}_v^{(L)}$. We treat this as an empirical efficiency trade-off supported by the reported ablations, not as a formal consequence of residual connections. For graph-level tasks, node embeddings are first pooled into a graph representation $\mathbf{h}_G$ and scored by an outlier detector. For node-level tasks, each $\mathbf{h}_v^{(L)}$ is scored directly.
+
+\subsubsection{Downstream Outlier Detection Module}
+For the downstream outlier detection module, we select iForest as the default classifier primarily because it offers low-latency scoring once embeddings have been computed. This efficiency claim should be attributed to the detector and to the frozen-embedding pipeline, rather than to the inductive nature of GraphSAGE alone. Compared with distance-based methods such as KNN or LOF, iForest avoids explicit pairwise comparisons at inference time and provides a simple model-agnostic baseline for non-linear graph embeddings.
+
+The NIMBLE framework decouples graph representation learning from downstream outlier scoring, so the detector can be replaced without retraining the encoder. However, this replacement is not literally parameter-free: alternative detectors such as LOF or One-Class SVM still require detector-specific hyperparameter tuning and may interact differently with embedding dimensionality and pooling choices.
+
+\subsubsection*{Graph-level Detection}
+For graph-level (or batched-log) detection, individual node embeddings must be aggregated into a single, fixed-dimensional graph representation, $\mathbf{h}_G$. This is achieved via a permutation-invariant pooling operator $\mathcal{P}(\cdot)$:
+\begin{equation}
+{\mathbf{h}_G = \mathcal{P}\left(\{\mathbf{h}_v^{(L)} \mid v \in \mathcal{V}\}\right).}
+\end{equation}
+In our implementation, we employ two pooling strategies depending on the dataset's characteristics. For general-purpose provenance graphs (e.g., StreamSpot), we apply a global pooling function across all node embeddings. For datasets with stronger entity-type semantics (e.g., Wget), we first group nodes by type, pool within each group, and concatenate the resulting vectors. The downstream detector therefore operates on graph embeddings as points in Euclidean space, not on raw graphs directly. This pooling inevitably compresses topology, so the resulting representation is structure-aware rather than topology-preserving in a lossless sense. The outlier detection module $\mathcal{F}_{OD}$ then computes an anomaly score $s_G = \mathcal{F}_{OD}(\mathbf{h}_G)$; if $s_G$ exceeds a predefined threshold $\tau$, the corresponding log batch is flagged as anomalous.
+
+\subsubsection*{Node-level Detection}
+For node-level (or entity-level) detection, no pooling is performed. Instead, each node embedding $\mathbf{h}_v^{(L)}$ is treated as an individual sample to be scored. The outlier detection module $\mathcal{F}_{OD}$ is trained on a reference set of benign node embeddings extracted from the training corpus. During inference, for each node $v$ in a test graph, the detector computes a distinct anomaly score:
+\begin{equation}
+s_v = \mathcal{F}_{OD}\left(\mathbf{h}_v^{(L)}\right).
+\end{equation}
+This approach is particularly suited for datasets where the objective is to pinpoint specific malicious entities (e.g., a malicious process or file) within a larger graph, as is common in DARPA TC E3 scenarios. Nodes with scores $s_v > \tau$ are identified as anomalous entities. This allows for fine-grained threat localization, directly attributing maliciousness to individual system components rather than an entire log batch.
+
+
+
+\section{Experiments}
+
+In this section, we conduct extensive experiments to evaluate the effectiveness of our proposed framework. We aim to answer the following research questions:
+\begin{itemize}
+    \item \textbf{RQ1:} How does our method compare with representative log-based anomaly detection approaches?
+    \item \textbf{RQ2:} What is the contribution of each component (e.g., attribute denoising, structure reconstruction) to the overall performance?
+    \item \textbf{RQ3:} How sensitive is the model to key hyperparameters?
+\end{itemize}
+
+\subsection{Experimental Setup}
+
+Unless otherwise stated, boldface in result tables marks the strongest mean value within the same dataset and evaluation protocol, with lower values preferred for FPR. We intentionally avoid boldface in mixed-source benchmark tables where cited and reproduced rows are not directly controlled under the same implementation.
+
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\caption{StreamSpot Dataset Overview}
+\label{tab:streamspot}
+\begin{tabularx}{\linewidth}{@{}l X l l@{}}
+\toprule
+\textbf{Category} & \textbf{Scenario}          & \textbf{Graph IDs} & \textbf{Type} \\
+\midrule
+\multirow{5}{*}{Benign} 
+    & YouTube   & 0--99     & Benign \\
+    & GMail     & 100--199  & Benign \\
+    & VGame     & 200--299  & Benign \\
+    & Download  & 400--499  & Benign \\
+    & CNN       & 500--599  & Benign \\
+\midrule
+Attack              & Drive-by-download & 300--399 & Attack \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Dataset Properties}} \\
+Total graphs & \multicolumn{3}{l@{}}{600 (500 benign, 100 attack)} \\
+Data source & \multicolumn{3}{l@{}}{SystemTap system call audit logs} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\caption{Unicorn Wget Dataset Overview}
+\label{tab:unicorn-wget}
+\begin{tabularx}{\linewidth}{@{}l X r@{}}
+\toprule
+\textbf{Category} & \textbf{Scenario}              & \textbf{Batch Count} \\
+\midrule
+Benign & Normal system workflows        & 125 \\
+\midrule
+Attack & Supply-chain attacks (stealthy) & 25 \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Dataset Properties}} \\
+Total batches & \multicolumn{2}{l@{}}{150 (125 benign, 25 attack)} \\
+Data source & \multicolumn{2}{l@{}}{CamFlow provenance logs} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Overview of DARPA E3 Trace Dataset: Attack Scenarios and Graph Statistics. The edge count and trace size are dataset-level totals shared across the listed scenarios.}
+\label{tab:darpa_combined}
+\begin{tabularx}{\textwidth}{@{} l >{\hsize=0.25\hsize}X >{\hsize=0.75\hsize}X c c c @{}}
+\toprule
+\textbf{Dataset} & \textbf{Scenario} & \textbf{Attack Details (Explanation \& Events)} & \textbf{\# Nodes} & \textbf{\# Edges} & \textbf{Size} \\ 
+\midrule
+% Dataset Name spanning all rows
+\multirow{15}{*}{\rotatebox{90}{DARPA E3 Trace}} 
+& \textbf{Benign} & Normal system workflows with no malicious activity. & 3,220,594 & \multirow{15}{*}{4,080,457} & \multirow{15}{*}{15.40 GB} \\ 
+\cmidrule(lr){2-4}
+% Scenario 1: Extension Backdoor (Combines Firefox and Browser from Image 1)
+& \textbf{Extension Backdoor} & 
+\textbf{Variant A (Firefox):} A malicious ad server exploits a Firefox backdoor to compromise the host, providing a remote console that leaks sensitive information. \newline
+\textit{Events:} Remote control, Malicious privilege escalation, Terminal data leakage. \newline
+\textbf{Variant B (Browser Plugin):} The attacker targets the host through a browser plugin, downloads and executes a malicious program which scans ports. \newline
+\textit{Events:} Remote control, Privilege escalation, Data leakage, Port scanning.
+& 732 & & \\ 
+\cmidrule(lr){2-4}
+% Scenario 2: Pine Backdoor
+& \textbf{Pine Backdoor} & 
+\textbf{Explanation:} The attacker exploits the Pine backdoor to compromise the host and scan ports. \newline
+\textit{Events:} Port scanning. 
+& 67,345 & & \\ 
+\cmidrule(lr){2-4}
+% Scenario 3: Phishing
+& \textbf{Phishing Executable} & 
+\textbf{Explanation:} The attacker sends a malicious executable as an email attachment. Even if manually executed, the attack fails to run as expected. \newline
+\textit{Events:} Malicious privilege escalation. 
+& 5 & & \\ 
+\bottomrule
+\end{tabularx}
+\end{table*}
+\paragraph{Datasets} 
+(1) \textbf{Streamspot} \citep{streamspot}: A collection of 600 provenance graphs generated using SystemTap. The data spans six homogeneously distributed classes (100 graphs each), representing various web activities (CNN, Gmail, YouTube, Download), gaming (Vgame), and a drive-by download attack. Detailed information is shown in Table \ref{tab:streamspot}.
+(2) \textbf{Unicorn Wget} \citep{wget}: Derived from the UNICORN framework\citep{han2020unicorn}, this dataset contains CamFlow-based audit logs. It poses an imbalance challenge with 125 benign batches against 25 malicious batches containing APT-style simulated attacks. Detailed information is shown in Table \ref{tab:unicorn-wget}.
+(3) \textbf{DARPA-E3} \citep{ranok_2020_DARPA_E3}: We incorporate data from the third DARPA Transparent Computing evaluation. Specifically, the \textit{DARPA E3 Trace} datasets are selected. Detailed information is shown in Table \ref{tab:darpa_combined}. We adhere to the standard ground-truth annotations defined in ThreaTrace to compare against representative prior methods such as MAGIC.
+
+\paragraph{Baselines} We compare our proposed framework with both traditional and anomaly-based methods. The set of baselines differs by dataset because prior systems report results at different granularities: StreamSpot and Unicorn Wget are evaluated at the graph/batch level, whereas DARPA E3 Trace is evaluated at the node/entity level.
+(1) \textbf{DeepLog}: A sequential model utilizing LSTMs to predict the next log template and detect anomalies in event parameters.
+(2) \textbf{StreamSpot(\textit{baseline in streamspot})}: A clustering-based system utilizing graph kernels to measure similarity and identify anomalous graphs in streaming data.\citep{manzoorStreamSpot2016}
+(3) \textbf{Unicorn(\textit{baseline in wget})}: A graph sketching approach transforming evolving graphs into histograms to efficiently detect anomalies without heavy training.
+(4) \textbf{ThreaTrace(\textit{baseline in DARPA E3 Trace})}: A Graph Neural Network model utilizing GraphSAGE to aggregate neighbor information for fine-grained node-level detection.
+(5) \textbf{MAGIC}: A self-supervised framework utilizing masked graph representation learning to perform multi-granularity detection and handle concept drift.
+(6) \textbf{log2vec}: A system that transforms log entries into a heterogeneous graph, uses improved graph embedding to generate low-dimensional vectors, and employs a practical detection algorithm to identify malicious events.
+\paragraph{Implementation Details} The framework is implemented using PyTorch and the Deep Graph Library (DGL). We construct the provenance graph using a sliding window approach for streaming logs. For the optimization, we use the Adam optimizer with a learning rate of $0.001$. The weight parameter $\lambda$ balancing the attribute and structure losses is set to $0.5$ by default. Unless stated otherwise, the reference iForest setting used as the sensitivity baseline is \texttt{n\_estimators=100}, \texttt{contamination=auto}, and \texttt{max\_samples=auto}. The repeated-run DARPA E3 Trace result reported in Table \ref{tab:nimble_comparison} and Table \ref{tab:trace_multiseed} instead uses the tuned detector setting selected in the sensitivity grid (\texttt{n\_estimators=200}, \texttt{contamination=auto}, \texttt{max\_samples=1.0}); this distinction is reported explicitly because Trace is sensitive to \texttt{max\_samples}. All experiments were conducted on a Windows server equipped with an NVIDIA RTX 4070Super GPU.
+The encoder is fitted on benign training graphs only. In an operational setting, this corresponds to collecting trusted normal-behavior logs and fitting both the representation encoder and the downstream detector without attack labels. The public benchmarks used here still require labels to separate benign and attack samples for retrospective analysis and final metric reporting, so the sensitivity analyses below are reported as retrospective benchmark diagnostics rather than as a fully label-free model-selection protocol. For batch-level evaluation, we train the downstream detector on benign embeddings only (400 benign graphs for StreamSpot and 100 benign batches for Unicorn Wget) and evaluate on the remaining benign samples together with all attack samples. Unless a table explicitly states otherwise, the Isolation Forest detector uses \texttt{n\_estimators=100}, \texttt{contamination=auto}, and \texttt{max\_samples=auto}; the revised DARPA E3 Trace repeated-run row reports the explicit detector setting selected in the sensitivity analysis (\texttt{n\_estimators=200}, \texttt{max\_samples=1.0}). Decision thresholds selected from the precision-recall curve are used only for label-tuned benchmark reporting, while BQTS is the deployment-threshold protocol.
+
+To test the deployment alternative directly, we added the benign-quantile threshold selection protocol in Algorithm \ref{alg:bqts}. This protocol physically separates benign validation data from attack samples: the encoder and iForest are fitted from benign training data, the threshold is computed only from scores on held-out benign validation data, and the fixed threshold is then evaluated once on a blind test set consisting of held-out benign samples and all attack samples. No attack sample or attack label is used in encoder fitting, detector fitting, or threshold selection under this protocol. We use $q=0.95$ as the default benign quantile for StreamSpot and Wget, corresponding to an operational tolerance of roughly 5\% benign validation alerts. For DARPA E3 Trace, node-level host monitoring produces a much larger alert volume, so we pre-specify $q=0.9975$ as a stricter benign-alert-budget setting, corresponding to an approximate 0.25\% benign validation alert budget rather than a threshold selected from attack labels. The Trace BQTS row uses 100k held-out benign validation scores and a 500k benign detector-fitting subsample with 500 iForest trees; these are fixed by benign-data volume and computational budget rather than by attack labels. A 750k fitting-subsample check gave a similar precision--recall trade-off, supporting that the result is not a single subsample artifact. Table \ref{tab:labelfree_threshold} reports this protocol alongside the label-tuned reporting protocol. In addition, the reported memory footprint corresponds to sliding-window batch processing rather than to keeping an entire host-wide provenance graph resident in memory at once.
+
+\begin{algorithm}[t]
+\caption{Benign-Quantile Threshold Selection (BQTS)}
+\label{alg:bqts}
+\begin{algorithmic}[1]
+\REQUIRE Trusted benign set $\mathcal{B}$, attack set $\mathcal{A}$ for final audit only, benign quantile $q\in(0,1)$, encoder family $f_{\phi}$, detector family $g_{\psi}$
+\ENSURE Frozen threshold $\theta_q$, prediction rule $\hat{y}_{\theta_q}(\cdot)$, and blind-test metrics
+\STATE Partition $\mathcal{B}$ into disjoint subsets $\mathcal{B}_{\mathrm{fit}}$, $\mathcal{B}_{\mathrm{cal}}$, and $\mathcal{B}_{\mathrm{hold}}$ with $\mathcal{B}_{\mathrm{fit}}\cap\mathcal{B}_{\mathrm{cal}}\cap\mathcal{B}_{\mathrm{hold}}=\varnothing$
+\STATE Fit the representation encoder $\hat{\phi}\leftarrow\arg\min_{\phi}\mathcal{L}_{\mathrm{pre}}(f_{\phi};\mathcal{B}_{\mathrm{fit}})$ using benign samples only
+\STATE Compute benign fitting embeddings $\mathbf{Z}_{\mathrm{fit}}=\{f_{\hat{\phi}}(x):x\in\mathcal{B}_{\mathrm{fit}}\}$
+\STATE Fit the anomaly scorer $\hat{\psi}\leftarrow\mathrm{Fit}(g_{\psi},\mathbf{Z}_{\mathrm{fit}})$ and define $s_{\hat{\phi},\hat{\psi}}(x)=g_{\hat{\psi}}(f_{\hat{\phi}}(x))$
+\STATE Calibrate from benign validation scores $\mathcal{S}_{\mathrm{cal}}=\{s_{\hat{\phi},\hat{\psi}}(x):x\in\mathcal{B}_{\mathrm{cal}}\}$
+\STATE Set the deployment threshold $\theta_q\leftarrow Q_q(\mathcal{S}_{\mathrm{cal}})$, where $Q_q$ denotes the empirical $q$-quantile
+\STATE Freeze $(\hat{\phi},\hat{\psi},\theta_q)$ and define $\hat{y}_{\theta_q}(x)=\mathbb{I}\{s_{\hat{\phi},\hat{\psi}}(x)\ge\theta_q\}$
+\STATE Evaluate once on $\mathcal{D}_{\mathrm{blind}}=\mathcal{B}_{\mathrm{hold}}\cup\mathcal{A}$; labels in $\mathcal{A}$ are used only to compute final metrics
+\STATE \textbf{return} $\theta_q$, $\hat{y}_{\theta_q}$, and metrics on $\mathcal{D}_{\mathrm{blind}}$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{table*}[htbp]
+\centering
+\scriptsize
+\caption{Strict BQTS deployment-threshold results and label-tuned upper-bound reference. Under BQTS, the threshold is selected only from held-out benign validation scores and is fixed before blind testing. Values are mean $\pm$ standard deviation over five training seeds. The label-tuned rows use the precision-recall curve and are included only as a benchmark-reporting upper-bound reference, not as a deployment threshold rule.}
+\label{tab:labelfree_threshold}
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Dataset} & \textbf{Threshold rule} & \textbf{AUC(\%)} & \textbf{F1(\%)} & \textbf{Precision(\%)} & \textbf{Recall(\%)} & \textbf{FPR(\%)} \\
+\midrule
+StreamSpot & benign-q0.95 & 98.72 $\pm$ 2.64 & 98.21 $\pm$ 0.96 & 97.50 $\pm$ 2.17 & 99.00 $\pm$ 2.24 & 5.20 $\pm$ 4.60 \\
+StreamSpot & label-tuned upper bound & 98.89 $\pm$ 1.38 & 98.43 $\pm$ 0.41 & 96.90 $\pm$ 0.79 & 100.00 $\pm$ 0.00 & 3.20 $\pm$ 0.84 \\
+Unicorn Wget & benign-q0.95 & 87.69 $\pm$ 3.66 & 69.47 $\pm$ 27.20 & 93.84 $\pm$ 4.45 & 60.80 $\pm$ 27.77 & 9.23 $\pm$ 6.44 \\
+Unicorn Wget & label-tuned upper bound & 87.07 $\pm$ 4.13 & 82.66 $\pm$ 3.68 & 87.84 $\pm$ 5.34 & 78.40 $\pm$ 6.07 & 11.20 $\pm$ 5.93 \\
+DARPA E3 Trace & benign-q0.9975 & 99.77 $\pm$ 0.13 & 98.00 $\pm$ 0.18 & 96.09 $\pm$ 0.34 & 99.98 $\pm$ 0.00 & 0.45 $\pm$ 0.04 \\
+DARPA E3 Trace & label-tuned upper bound & 99.96 $\pm$ 0.02 & 99.78 $\pm$ 0.07 & 99.59 $\pm$ 0.15 & 99.97 $\pm$ 0.00 & 0.05 $\pm$ 0.02 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table \ref{tab:labelfree_threshold} is the primary deployment-protocol result. It shows that strict benign-validation thresholding is feasible but dataset-dependent: StreamSpot loses little F1 under benign-q0.95, whereas Wget is unstable because only a small benign validation pool is available. On DARPA E3 Trace, the pre-specified q0.9975 benign-alert budget preserves nearly complete recall while keeping the false-positive budget low. The label-tuned rows are retained only as upper-bound references for comparison with prior public-benchmark reports.
+
+Because the default Wget BQTS row is weak, we further ran an exploratory Wget BQTS stress sweep to diagnose whether this failure comes from the representation or from the deployment configuration. Each candidate in the sweep still selects its threshold from held-out benign validation scores only; attack labels are used only after threshold fixation for reporting and post hoc comparison among candidates. Table \ref{tab:wget_bqts_stress} therefore should not be read as a pre-registered default deployment setting. Instead, it shows that Wget's poor benign-q0.95 result is mainly a configuration-sensitivity warning: alternative pooling, corruption, preprocessing, and iForest settings materially change the measured BQTS outcome.
+
+\begin{table*}[htbp]
+\centering
+\scriptsize
+\caption{Exploratory Wget BQTS stress sweep. Thresholds are selected only from held-out benign validation scores for each candidate, but candidate selection across this sweep is post hoc and therefore reported as a robustness diagnostic rather than as the default BQTS deployment result. Values are mean $\pm$ standard deviation over five training seeds.}
+\label{tab:wget_bqts_stress}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{llllccccc}
+\toprule
+\textbf{Variant} & \textbf{Pooling} & \textbf{Preprocess} & \textbf{Detector / threshold} & \textbf{AUC(\%)} & \textbf{F1(\%)} & \textbf{Precision(\%)} & \textbf{Recall(\%)} & \textbf{FPR(\%)} \\
+\midrule
+Mask, no edge & Global & Robust + PCA40 & iForest, $n=200$, q0.90 & 96.80 $\pm$ 6.24 & \textbf{98.84 $\pm$ 1.72} & 97.75 $\pm$ 3.33 & 100.00 $\pm$ 0.00 & 8.57 $\pm$ 12.78 \\
+Mask, no edge & Global & Robust + PCA48 & iForest, $n=300$, q0.90 & 98.47 $\pm$ 3.06 & 97.57 $\pm$ 1.71 & \textbf{98.43 $\pm$ 2.15} & 96.80 $\pm$ 3.35 & \textbf{3.33 $\pm$ 4.56} \\
+Gaussian, no edge & Global & Standard + PCA40 & iForest, $n=300$, q0.90 & 96.80 $\pm$ 5.22 & 98.10 $\pm$ 2.68 & 96.38 $\pm$ 5.10 & 100.00 $\pm$ 0.00 & 14.29 $\pm$ 20.20 \\
+\bottomrule
+\end{tabular}
+}
+\end{table*}
+
+\paragraph{Evaluation Metrics}
+To comprehensively evaluate the detection performance of the proposed NIMBLE framework, we utilize standard evaluation metrics derived from the confusion matrix. In the context of intrusion detection, a ``Positive'' instance represents a malicious or anomalous event, while a ``Negative'' instance represents a benign or normal system operation.
+
+\begin{itemize}
+    \item \textbf{True Positive (TP)}: The number of anomalous instances correctly identified as attacks.
+    \item \textbf{False Positive (FP)}: The number of benign instances incorrectly flagged as attacks (false alarms).
+    \item \textbf{True Negative (TN)}: The number of benign instances correctly identified as normal.
+    \item \textbf{False Negative (FN)}: The number of anomalous instances incorrectly classified as normal (missed detections).
+\end{itemize}
+
+Using these fundamental counts, we compute the following performance metrics:
+
+\begin{itemize}
+    \item \textbf{Precision}: The proportion of correctly predicted attacks out of all instances predicted as attacks. It indicates the reliability of the generated alerts. 
+    $$Precision=\frac{TP}{TP+FP}$$
+    \item \textbf{Recall}: The proportion of actual attacks that are correctly identified. It measures the model's ability to discover hidden threats.
+    $$Recall=\frac{TP}{TP+FN}$$
+    \item \textbf{F1-Score}: The harmonic mean of Precision and Recall. It provides a single, balanced metric that is particularly useful for evaluating models on highly imbalanced datasets where benign events vastly outnumber attacks.
+    $$F1\text{-}Score=2\times\frac{Precision\times Recall}{Precision+Recall}$$
+    \item \textbf{False Positive Rate (FPR)}: The proportion of actual benign events that are incorrectly flagged as anomalous. Minimizing the FPR is critical in practical deployments to prevent security analysts from being overwhelmed by alert fatigue.
+    $$FPR=\frac{FP}{FP+TN}$$
+    \item \textbf{AUC (Area Under the ROC Curve)}: It represents the area under the Receiver Operating Characteristic curve, which is plotted by taking the True Positive Rate (TPR) against the False Positive Rate (FPR) at various threshold settings. Unlike metrics that depend on a specific threshold, AUC provides an aggregate measure of the model's performance across all possible classification thresholds. A value closer to 1.0 indicates that the model has a superior ability to distinguish between benign system activities and malicious intrusions.
+\end{itemize}
+Unless otherwise stated, StreamSpot and Unicorn Wget are evaluated at the graph/batch level, whereas DARPA E3 Trace is evaluated at the node/entity level. Accordingly, metric comparisons are meaningful within each dataset, but not across datasets with different detection granularities.
+
+Before presenting the empirical comparison, Table \ref{tab:magic_nimble_design} summarizes the main component-wise differences between NIMBLE and MAGIC. To move beyond a purely textual comparison, we also add a matched-compute MAGIC-style ablation in Table \ref{tab:magic_matched_compute}. The ablation uses the masked graph autoencoder modules inherited from the MAGIC-style code path in our repository and compares them with NIMBLE under the same datasets, train/test splits, seed set, hidden dimensions, epoch budget, pooling granularity, and detector choices.
+
+\begin{table*}[htbp]
+\centering
+\footnotesize
+\caption{Component-wise design comparison between MAGIC and NIMBLE. Table \ref{tab:magic_matched_compute} complements this design-level comparison with a matched-compute MAGIC-style ablation in our codebase.}
+\label{tab:magic_nimble_design}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{lll}
+\toprule
+\textbf{Design dimension} & \textbf{MAGIC} & \textbf{NIMBLE} \\
+\midrule
+Self-supervised signal & Masked graph representation learning & Attribute denoising with continuous corruption and SCE reconstruction \\
+Feature corruption & Discrete masking-oriented pretext task & Gaussian corruption on continuous one-hot encodings; mask/no-corruption ablations added \\
+Encoder role & Graph representation learning for multi-granularity detection & GraphSAGE encoder fitted on benign provenance graphs \\
+Structure objective & Masked representation learning emphasizes contextual recovery & Auxiliary edge-reconstruction head encourages structure-aware embeddings \\
+Pooling/readout & Multi-granularity detection pipeline & Dataset-conditional graph pooling; cross-pooling ablation added \\
+Downstream scoring & Detection module as reported in MAGIC & Frozen embeddings scored by benign-fitted iForest \\
+Revision evidence & Prior published baseline values and new MAGIC-style matched-compute ablation & New corruption, pooling, representation-readout, macro-architecture, and matched-compute ablations plus raw seed-level outputs \\
+\bottomrule
+\end{tabular}
+}
+\end{table*}
+
+\subsection{Benchmark Upper-Bound Comparison and MAGIC-style Matched Compute (RQ1)}
+
+\begin{table}[h]
+\centering
+\caption{Performance Comparison of NIMBLE and Representative Prior Systems (Grouped by Dataset). Rows marked ``Cited'' are values reported in prior publications; rows marked ``Ours'' are from our implementation. For multi-seed rows, precision, recall, and F1 are averaged per metric across seeds; F1 is not recomputed from averaged precision and recall. The table is a contextual comparison rather than a matched reimplementation or significance-tested benchmark.}
+\label{tab:nimble_comparison}
+\resizebox{\columnwidth}{!}{%
+    \begin{tabular}{lllcccc}
+    \toprule
+    Dataset & Method & Source & Precision(\%) & Recall(\%) & F1-Score(\%) & FPR(\%) \\
+    \midrule
+    \multirow{5}{*}{StreamSpot} 
+        & StreamSpot (\textit{\textbf{baseline}}) & Cited & 73.00 & 91.00 & 81.00 & 6.60 \\
+        & Unicorn & Cited & 95.00 & 93.00 & 94.00 & 1.60 \\
+        & ThreaTrace & Cited & 98.00 & 99.00 & 99.00 & \textbf{0.40} \\
+        & MAGIC & Cited & 99.01 & \textbf{100.00} & 99.50 & 1.00 \\
+        & \textbf{NIMBLE (OURS, 5-seed)} & Ours & 97.09 & \textbf{100.00} & 98.52 & 3.00 \\
+    \midrule
+    \multirow{4}{*}{Wget} 
+        & Unicorn (\textit{\textbf{baseline}}) & Cited & 86.00 & 95.00 & 90.00 & 15.50 \\
+        & ThreaTrace & Cited & 93.00 & \textbf{98.00} & \textbf{95.43} & 7.40 \\
+        & MAGIC & Cited & \textbf{95.83} & 92.00 & 93.88 & \textbf{4.00} \\
+        & \textbf{NIMBLE (OURS, 5-seed)} & Ours & 86.91 & 84.80 & 84.96 & 15.20 \\
+    \midrule
+    \multirow{6}{*}{DARPA E3 Trace} 
+        & ThreaTrace (\textit{\textbf{baseline}}) & Cited & 72.00 & 99.00 & 83.00 & 1.10 \\
+        & MAGIC & Cited & 98.23 & \textbf{99.98} & 99.10 & 0.14 \\
+        & DeepLog & Cited & 41.00 & 68.00 & 51.00 & 2.70 \\
+        & Log2vec & Cited & 54.00 & 78.00 & 64.00 & 1.80 \\
+        & ShadeWatcher & Cited & 97.00 & 99.00 & 98.00 & 0.30 \\
+        & \textbf{NIMBLE (OURS, 5-seed)} & Ours & 96.67 & 99.97 & 98.30 & 0.38 \\
+    \bottomrule
+    \end{tabular}%
+}
+\end{table}
+
+
+After the BQTS deployment result, Table \ref{tab:nimble_comparison} provides the conventional public-benchmark comparison using label-tuned upper-bound reporting for NIMBLE. We employ Precision, Recall, and F1-Score as the primary evaluation metrics. Because the evaluation granularities and value sources differ across prior systems, we discuss each dataset separately and avoid cross-dataset ranking claims. Some cited baseline F1 values are derived from rounded precision and recall values in prior reports, so they should be read as approximate contextual values rather than as new high-precision measurements. For NIMBLE multi-seed rows, each metric is averaged independently across seeds; therefore, the reported mean F1 need not equal the F1 recomputed from the reported mean precision and mean recall. The NIMBLE rows now report five-training-seed estimates under the revised configuration check summarized in Table \ref{tab:revised_default_check}. A non-paired bootstrap check against the cited MAGIC Trace point is described below, but it is a transparency analysis rather than a paired significance test.
+
+\begin{table*}[htbp]
+\centering
+\scriptsize
+\caption{Matched-compute MAGIC-style ablation using our codebase. The MAGIC-style rows use the repository's masked graph autoencoder path with mask-token corruption, a GCNII encoder, and attribute-plus-edge reconstruction; the NIMBLE rows use Gaussian feature corruption, GraphSAGE, and attribute-denoising plus weighted edge reconstruction. For each dataset, both representations are trained with the same seed set, split, hidden dimension, layer/epoch budget, and pooling granularity, and are evaluated with the same detector choices. Values are mean $\pm$ standard deviation over five seeds. This experiment is an internal MAGIC-style ablation rather than a reproduction of the published MAGIC system.}
+\label{tab:magic_matched_compute}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{lllccccc}
+\toprule
+\textbf{Dataset} & \textbf{Representation} & \textbf{Detector} & \textbf{AUC(\%)} & \textbf{Precision(\%)} & \textbf{Recall(\%)} & \textbf{F1(\%)} & \textbf{FPR(\%)} \\
+\midrule
+StreamSpot & MAGIC-style masked GAE & iForest & 97.55 $\pm$ 2.05 & 96.74 $\pm$ 1.70 & 100.00 $\pm$ 0.00 & 98.33 $\pm$ 0.88 & 3.40 $\pm$ 1.82 \\
+StreamSpot & NIMBLE & iForest & 98.70 $\pm$ 1.07 & 96.91 $\pm$ 1.22 & 100.00 $\pm$ 0.00 & 98.43 $\pm$ 0.63 & 3.20 $\pm$ 1.30 \\
+StreamSpot & MAGIC-style masked GAE & KNN & 99.98 $\pm$ 0.02 & 99.60 $\pm$ 0.54 & 100.00 $\pm$ 0.00 & 99.80 $\pm$ 0.27 & 0.40 $\pm$ 0.55 \\
+StreamSpot & NIMBLE & KNN & 99.99 $\pm$ 0.02 & 99.80 $\pm$ 0.44 & 100.00 $\pm$ 0.00 & 99.90 $\pm$ 0.22 & 0.20 $\pm$ 0.45 \\
+\midrule
+Unicorn Wget & MAGIC-style masked GAE & iForest & 87.55 $\pm$ 2.88 & 89.33 $\pm$ 11.93 & 79.20 $\pm$ 8.20 & 83.03 $\pm$ 2.80 & 12.00 $\pm$ 16.25 \\
+Unicorn Wget & NIMBLE & iForest & 88.00 $\pm$ 4.04 & 84.40 $\pm$ 13.46 & 86.40 $\pm$ 6.07 & 84.50 $\pm$ 4.81 & 19.20 $\pm$ 19.88 \\
+Unicorn Wget & MAGIC-style masked GAE & KNN & 97.12 $\pm$ 0.77 & 88.56 $\pm$ 3.78 & 96.80 $\pm$ 5.22 & 92.35 $\pm$ 1.98 & 12.80 $\pm$ 5.22 \\
+Unicorn Wget & NIMBLE & KNN & 96.90 $\pm$ 0.97 & 89.68 $\pm$ 3.71 & 96.00 $\pm$ 4.00 & 92.66 $\pm$ 2.56 & 11.20 $\pm$ 4.38 \\
+\midrule
+DARPA E3 Trace & MAGIC-style masked GAE & iForest & 99.21 $\pm$ 0.58 & 93.50 $\pm$ 4.44 & 99.98 $\pm$ 0.01 & 96.59 $\pm$ 2.41 & 0.79 $\pm$ 0.58 \\
+DARPA E3 Trace & NIMBLE & iForest & 99.83 $\pm$ 0.05 & 98.49 $\pm$ 0.42 & 99.97 $\pm$ 0.00 & 99.22 $\pm$ 0.21 & 0.17 $\pm$ 0.05 \\
+DARPA E3 Trace & MAGIC-style masked GAE & KNN & 99.99 $\pm$ 0.00 & 99.90 $\pm$ 0.04 & 99.97 $\pm$ 0.00 & 99.93 $\pm$ 0.02 & 0.01 $\pm$ 0.00 \\
+DARPA E3 Trace & NIMBLE & KNN & 99.96 $\pm$ 0.01 & 99.68 $\pm$ 0.11 & 99.97 $\pm$ 0.00 & 99.82 $\pm$ 0.06 & 0.04 $\pm$ 0.01 \\
+\bottomrule
+\end{tabular}
+}
+\end{table*}
+
+The matched-compute ablation in Table \ref{tab:magic_matched_compute} clarifies the delta over the MAGIC-style masked autoencoder under a shared implementation budget. StreamSpot is close to saturated for both representations. On Wget, the KNN detector is stronger than iForest for both representations, and NIMBLE is comparable to the MAGIC-style representation under both detectors, although Wget remains high-variance. On DARPA E3 Trace, NIMBLE with iForest improves over the MAGIC-style representation with iForest by 2.63 F1 percentage points and lowers FPR from 0.79\% to 0.17\%; with KNN, the MAGIC-style representation is slightly higher, showing that detector choice remains important. This identifies NIMBLE's strongest operating regime: when deployment favors a decoupled iForest scorer, explicit benign-validation thresholding, and node-level provenance detection, the GraphSAGE representation is more compatible with the lightweight scorer than the MAGIC-style GCNII representation under matched compute.
+
+\subsubsection{Evaluation on StreamSpot}
+On the StreamSpot dataset, NIMBLE obtains 98.52\% $\pm$ 0.49\% F1 with perfect mean recall under the five-seed revised configuration. MAGIC and ThreaTrace also perform strongly, and MAGIC has the highest cited F1 while ThreaTrace attains the lowest cited FPR. StreamSpot is therefore a saturated benchmark where NIMBLE provides a stable precision-recall trade-off rather than a decisive ranking margin.
+
+\subsubsection{Evaluation on Wget}
+The Wget dataset represents a challenging scenario involving stealthy supply-chain attacks that mimic benign workflows and only 25 attack batches. After the edge-reconstruction and Wget-focused rescue checks, the strongest repeated-run NIMBLE configuration observed in our rescue grid uses Gaussian corruption, type-aware pooling, and no edge-reconstruction loss, yielding 84.96\% $\pm$ 3.64\% F1 and 15.20\% $\pm$ 16.59\% FPR. This is higher than the earlier repeated-run main estimate (82.66\% $\pm$ 3.68\% F1) but remains lower than the cited ThreaTrace and MAGIC point estimates in Table \ref{tab:nimble_comparison}. The instability points to a specific failure mode of pooled graph-level scoring: Wget attacks are few, localized, and behaviorally similar to benign build/download activity, so graph-level pooling can dilute the local malicious signal into a batch embedding whose decision boundary changes noticeably across seeds. The matched-compute table reinforces this diagnosis because KNN improves both NIMBLE and MAGIC-style representations on Wget, suggesting that the bottleneck is not only representation quality but also the pooled embedding plus detector boundary. At the same time, the exploratory BQTS stress sweep in Table \ref{tab:wget_bqts_stress} shows that Wget is not intrinsically inseparable under benign-threshold evaluation: alternative benign-only threshold budgets and preprocessing choices substantially change the outcome. Because those candidates are selected post hoc across a sweep, we use them as evidence of configuration sensitivity rather than as the main deployment result. The macro-architecture ablation nevertheless shows that GraphSAGE remains important on Wget: GraphSAGE variants reach about 85.7--86.2\% F1, whereas GCN-style variants remain around 73.6--74.0\% F1 with much higher FPR. A seed-level bootstrap over the five revised NIMBLE Wget runs gives F1 minus cited MAGIC of -8.89 percentage points with a 95\% interval of [-11.59, -5.98], so Wget is treated as a boundary case for the current pooled-embedding detector.
+
+\subsubsection{Evaluation on DARPA E3 Trace}
+DARPA E3 Trace is a node-level detection task with complex APT-style activity and small numerical margins among strong systems. To avoid relying on a single favorable run, Table \ref{tab:nimble_comparison} reports the five-training-seed mean for the revised no-edge Trace configuration with the explicit iForest setting identified in the sensitivity analysis: F1-score \textbf{98.30\%} and FPR \textbf{0.38\%}. This improves over our earlier repeated-run Trace estimate (96.46\% F1 and 0.81\% FPR), while the matched-compute experiment identifies Trace+iForest as the clearest scenario where NIMBLE's GraphSAGE representation improves over the MAGIC-style representation under the same training and detector budget.
+
+\subsubsection{Summary}
+Overall, the comparison suggests a concrete operating profile. NIMBLE is most compelling for node-level provenance detection when an explicit benign-validation threshold and a decoupled iForest scorer are desirable; it is stable on StreamSpot, strong under Trace+iForest matched compute, and configuration-sensitive on Wget-style graph-level supply-chain batches.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Repeated-run validation on DARPA E3 Trace. NIMBLE is retrained with five random seeds using the revised no-edge configuration and evaluated with the tuned iForest setting identified in Table \ref{tab:iforest_sensitivity_selected} (\texttt{n\_estimators=200}, \texttt{max\_samples=1.0}). Values are mean $\pm$ standard deviation over five training seeds.}
+\label{tab:trace_multiseed}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Dataset} & \textbf{AUC(\%)} & \textbf{Precision(\%)} & \textbf{Recall(\%)} & \textbf{F1(\%)} & \textbf{FPR(\%)} \\
+\midrule
+DARPA E3 Trace & 99.63 $\pm$ 0.07 & 96.67 $\pm$ 0.49 & 99.97 $\pm$ 0.00 & 98.30 $\pm$ 0.25 & 0.38 $\pm$ 0.06 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+The repeated-run Trace and Wget estimates replace the earlier single-run headline values in Table \ref{tab:nimble_comparison}; remaining single-configuration tables are used only as diagnostic checks.
+
+For the non-paired bootstrap check, we resampled the NIMBLE Trace test predictions with replacement within each seed and recomputed F1 and FPR for each bootstrap replicate, then compared the resulting NIMBLE intervals with the cited MAGIC point estimate. Because MAGIC's per-node predictions are unavailable, this procedure is not a paired significance test and cannot establish superiority over MAGIC. It instead serves as a transparency check: across the five NIMBLE seeds, the bootstrap confidence intervals for F1 minus cited MAGIC do not support a statistical-superiority claim. A valid paired bootstrap would require MAGIC's predictions on the same test instances.
+
+\begin{table*}[htbp]
+\centering
+\footnotesize
+\caption{Revised default-configuration check after the additional rescue experiments. Values are mean $\pm$ standard deviation over five training seeds. These rows are the NIMBLE values used in Table \ref{tab:nimble_comparison}.}
+\label{tab:revised_default_check}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{lllllccccc}
+\toprule
+\textbf{Dataset} & \textbf{Corruption} & \textbf{Edge loss} & \textbf{Pooling / level} & \textbf{iForest setting} & \textbf{AUC(\%)} & \textbf{Precision(\%)} & \textbf{Recall(\%)} & \textbf{F1(\%)} & \textbf{FPR(\%)} \\
+\midrule
+StreamSpot & Gaussian & Off & Global graph pooling & 100-auto-auto & 98.90 $\pm$ 1.39 & 97.09 $\pm$ 0.94 & 100.00 $\pm$ 0.00 & 98.52 $\pm$ 0.49 & 3.00 $\pm$ 1.00 \\
+Unicorn Wget & Gaussian & Off & Type-aware graph pooling & 100-auto-auto & 88.93 $\pm$ 3.40 & 86.91 $\pm$ 10.84 & 84.80 $\pm$ 9.12 & 84.96 $\pm$ 3.64 & 15.20 $\pm$ 16.59 \\
+DARPA E3 Trace & Gaussian & Off & Node-level scoring & 200-auto-1.0 & 99.63 $\pm$ 0.07 & 96.67 $\pm$ 0.49 & 99.97 $\pm$ 0.00 & 98.30 $\pm$ 0.25 & 0.38 $\pm$ 0.06 \\
+\bottomrule
+\end{tabular}
+}
+\end{table*}
+
+The revised configuration check follows directly from the edge-reconstruction on/off experiment and the Wget-focused rescue sweep. In particular, removing the auxiliary edge loss improves the repeated-run Wget and Trace estimates while leaving StreamSpot unchanged within measurement precision. A Wget detector grid and 10/20-epoch follow-up sweep did not recover the earlier single favorable Wget run; the strongest observed five-seed setting in that rescue grid uses Gaussian corruption with no edge loss, but it is still weaker than the cited MAGIC and ThreaTrace point estimates.
+
+
+
+
+\subsection{Ablation Study (RQ2)}
+\label{subsec:ablation}
+
+To evaluate which parts of the framework actually drive performance, we conducted a comprehensive ablation study. The purpose of this section is diagnostic: it separates the stable contribution of GraphSAGE-based representation learning from dataset-dependent regularizers such as denoising and edge reconstruction. We analyzed macro-level module contributions with five training seeds and also tested micro-level structural designs such as aggregator functions, edge reconstruction, and representation readout.
+
+\subsubsection{Macro-Architecture Ablation}
+We first compared the full model against three macro-level variants. Because the edge-reconstruction head showed mixed effects in the controlled on/off experiment, this repeated macro-ablation disables that optional head for every variant and isolates the two central architectural factors: GraphSAGE encoding and denoising reconstruction.
+\begin{enumerate}
+    \item \textbf{Without GraphSAGE \& Denoising (GCN):} A standard Graph Convolutional Network (GCN) without our proposed denoising or aggregation enhancements.
+    \item \textbf{Without Denoising (GraphSAGE Only):} The system uses GraphSAGE for embedding but lacks the noise-filtering module.
+    \item \textbf{Without GraphSAGE (Denoising + GCN):} The system includes the denoising module but replaces the GraphSAGE encoder with a standard GCN.
+\end{enumerate}
+
+\begin{table*}[t]
+\centering
+\caption{Five-seed macro-architecture ablation of GraphSAGE and denoising. To isolate these two factors, the optional edge-reconstruction head is disabled for all variants. Values are mean $\pm$ standard deviation over five training seeds.}
+\label{tab:ablation}
+\footnotesize
+\resizebox{\textwidth}{!}{
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Dataset} & \textbf{Variant} & \textbf{AUC(\%)} & \textbf{Precision(\%)} & \textbf{Recall(\%)} & \textbf{F1(\%)} & \textbf{FPR(\%)} \\
+\midrule
+StreamSpot & Full (GraphSAGE + Denoising) & 99.81 $\pm$ 0.10 & 97.67 $\pm$ 1.46 & 99.00 $\pm$ 2.24 & 98.31 $\pm$ 0.60 & 2.40 $\pm$ 1.52 \\
+StreamSpot & w/o Denoising (GraphSAGE only) & \textbf{99.84 $\pm$ 0.04} & 96.90 $\pm$ 0.79 & \textbf{100.00 $\pm$ 0.00} & \textbf{98.43 $\pm$ 0.41} & 3.20 $\pm$ 0.84 \\
+StreamSpot & w/o GraphSAGE (GCN + Denoising) & 99.69 $\pm$ 0.09 & \textbf{99.05 $\pm$ 2.13} & 96.00 $\pm$ 2.24 & 97.46 $\pm$ 0.06 & \textbf{1.00 $\pm$ 2.24} \\
+StreamSpot & w/o GraphSAGE \& Denoising (GCN only) & 99.71 $\pm$ 0.12 & 98.45 $\pm$ 2.21 & 96.60 $\pm$ 2.30 & 97.48 $\pm$ 0.06 & 1.60 $\pm$ 2.30 \\
+\midrule
+Wget & Full (GraphSAGE + Denoising) & 89.02 $\pm$ 4.50 & 85.86 $\pm$ 8.10 & 86.40 $\pm$ 8.29 & 85.71 $\pm$ 5.16 & 15.20 $\pm$ 10.35 \\
+Wget & w/o Denoising (GraphSAGE only) & \textbf{89.66 $\pm$ 3.37} & \textbf{86.23 $\pm$ 7.91} & \textbf{86.40 $\pm$ 2.19} & \textbf{86.19 $\pm$ 4.55} & \textbf{14.40 $\pm$ 9.21} \\
+Wget & w/o GraphSAGE (GCN + Denoising) & 73.38 $\pm$ 5.50 & 69.36 $\pm$ 11.36 & 81.60 $\pm$ 12.52 & 73.57 $\pm$ 2.04 & 40.80 $\pm$ 25.52 \\
+Wget & w/o GraphSAGE \& Denoising (GCN only) & 74.34 $\pm$ 5.04 & 66.72 $\pm$ 10.04 & 85.60 $\pm$ 9.21 & 74.02 $\pm$ 2.54 & 46.40 $\pm$ 22.02 \\
+\midrule
+DARPA E3 Trace & Full (GraphSAGE + Denoising) & \textbf{99.80 $\pm$ 0.07} & \textbf{98.23 $\pm$ 0.59} & 99.97 $\pm$ 0.01 & \textbf{99.09 $\pm$ 0.30} & \textbf{0.20 $\pm$ 0.07} \\
+DARPA E3 Trace & w/o Denoising (GraphSAGE only) & 99.76 $\pm$ 0.10 & 97.86 $\pm$ 0.91 & 99.97 $\pm$ 0.00 & 98.90 $\pm$ 0.47 & 0.24 $\pm$ 0.11 \\
+DARPA E3 Trace & w/o GraphSAGE (GCN + Denoising) & 95.40 $\pm$ 0.00 & 62.44 $\pm$ 0.00 & \textbf{100.00 $\pm$ 0.00} & 76.87 $\pm$ 0.00 & 6.65 $\pm$ 0.00 \\
+DARPA E3 Trace & w/o GraphSAGE \& Denoising (GCN only) & 95.40 $\pm$ 0.00 & 62.44 $\pm$ 0.00 & \textbf{100.00 $\pm$ 0.00} & 76.87 $\pm$ 0.00 & 6.65 $\pm$ 0.00 \\
+\bottomrule
+\end{tabular}
+}
+\end{table*}
+
+
+
+\vspace{2mm}
+\noindent\textbf{Impact of the Denoising Module.}
+The denoising module has a modest and dataset-dependent effect in the repeated no-edge macro-ablation. On DARPA E3 Trace, adding denoising to GraphSAGE improves mean F1 from 98.90\% to 99.09\% and lowers FPR from 0.24\% to 0.20\%. On StreamSpot and Wget, however, the GraphSAGE-only variant is statistically close to, or slightly above, the full variant. We therefore interpret denoising as a useful regularizer for the complex Trace setting and as part of the self-supervised pretraining design, not as a component that independently improves every benchmark.
+
+\vspace{2mm}
+\noindent\textbf{Impact of the GraphSAGE Encoder.}
+The GraphSAGE encoder is the dominant macro-level contributor in the repeated ablation. On Wget, GraphSAGE variants obtain about 85.7--86.2\% F1, whereas GCN-based variants obtain about 73.6--74.0\% F1 and much higher FPR. On DARPA E3 Trace, the GraphSAGE variants remain near 99\% F1, while both GCN-based variants drop to 76.87\% F1 with 6.65\% FPR. StreamSpot is comparatively saturated and all variants remain high, but GraphSAGE still gives the strongest recall/F1 trade-off among the learned-neighborhood variants. This supports GraphSAGE as the main representation-quality component, while the low inference cost still comes from frozen embeddings plus downstream scoring rather than from inductiveness alone.
+
+\vspace{2mm}
+\noindent\textbf{Overall Performance.}
+The five-seed macro-ablation shows that NIMBLE's macro-level strength comes primarily from GraphSAGE-based provenance representation learning, while denoising acts as a smaller, Trace-favorable self-supervised regularizer. This is why the revised framing treats denoising as a configurable pretraining choice rather than the sole contribution of the framework.
+
+\subsubsection{Controlled Corruption and Pooling Ablations}
+To further isolate key representation choices, we added a controlled ablation over two graph-level benchmarks, five random seeds, three attribute-corruption modes, and two pooling strategies. The compared corruption modes are Gaussian corruption, a learned mask-token replacement, and no attribute corruption. All variants use the same GraphSAGE encoder, downstream iForest detector, and evaluation protocol. Table \ref{tab:reviewer_ablation} reports mean and standard deviation over the five seeds, Figure \ref{fig:reviewer_ablation} visualizes the corresponding F1-score and false-positive-rate trends in the main manuscript, and Supplementary Figure S4 provides the same visualization in the supplementary-figures file.
+
+\begin{table*}[htbp]
+\centering
+\scriptsize
+\caption{Controlled ablations over corruption mode and pooling strategy. Values are mean $\pm$ standard deviation over five random seeds. Boldface marks the strongest mean within each dataset, with lower values preferred for FPR.}
+\label{tab:reviewer_ablation}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{lllccccc}
+\toprule
+\textbf{Dataset} & \textbf{Corruption} & \textbf{Pooling} & \textbf{AUC(\%)} & \textbf{F1(\%)} & \textbf{Precision(\%)} & \textbf{Recall(\%)} & \textbf{FPR(\%)} \\
+\midrule
+StreamSpot & Gaussian & Global & 98.89 $\pm$ 1.41 & 98.43 $\pm$ 0.63 & 96.91 $\pm$ 1.22 & \textbf{100.00 $\pm$ 0.00} & 3.20 $\pm$ 1.30 \\
+StreamSpot & Gaussian & Type-aware & 96.72 $\pm$ 1.48 & 95.95 $\pm$ 0.48 & 97.15 $\pm$ 1.30 & 94.80 $\pm$ 0.45 & 2.80 $\pm$ 1.30 \\
+StreamSpot & Mask token & Global & 98.22 $\pm$ 1.32 & \textbf{99.01 $\pm$ 0.60} & \textbf{98.05 $\pm$ 1.17} & \textbf{100.00 $\pm$ 0.00} & \textbf{2.00 $\pm$ 1.22} \\
+StreamSpot & Mask token & Type-aware & 96.14 $\pm$ 1.82 & 95.68 $\pm$ 1.19 & 96.40 $\pm$ 2.38 & 95.00 $\pm$ 0.00 & 3.60 $\pm$ 2.51 \\
+StreamSpot & None & Global & \textbf{98.92 $\pm$ 1.68} & 98.52 $\pm$ 0.49 & 97.09 $\pm$ 0.94 & \textbf{100.00 $\pm$ 0.00} & 3.00 $\pm$ 1.00 \\
+StreamSpot & None & Type-aware & 96.58 $\pm$ 1.20 & 95.87 $\pm$ 0.80 & 96.76 $\pm$ 1.63 & 95.00 $\pm$ 0.00 & 3.20 $\pm$ 1.64 \\
+\midrule
+Wget & Gaussian & Global & 83.39 $\pm$ 3.95 & 81.77 $\pm$ 3.74 & 83.92 $\pm$ 7.91 & 80.00 $\pm$ 0.00 & 16.00 $\pm$ 8.94 \\
+Wget & Gaussian & Type-aware & 87.55 $\pm$ 2.60 & 83.42 $\pm$ 2.56 & 90.81 $\pm$ 10.41 & 78.40 $\pm$ 8.29 & 9.60 $\pm$ 11.52 \\
+Wget & Mask token & Global & 82.66 $\pm$ 5.08 & 79.56 $\pm$ 4.69 & 77.58 $\pm$ 11.56 & \textbf{83.20 $\pm$ 5.22} & 27.20 $\pm$ 21.61 \\
+Wget & Mask token & Type-aware & \textbf{88.48 $\pm$ 3.22} & \textbf{85.09 $\pm$ 3.83} & \textbf{91.56 $\pm$ 7.18} & 80.00 $\pm$ 6.32 & \textbf{8.00 $\pm$ 7.48} \\
+Wget & None & Global & 84.61 $\pm$ 4.68 & 82.38 $\pm$ 1.93 & 87.19 $\pm$ 5.86 & 78.40 $\pm$ 3.58 & 12.00 $\pm$ 6.32 \\
+Wget & None & Type-aware & 86.14 $\pm$ 2.67 & 82.33 $\pm$ 2.46 & 90.32 $\pm$ 7.67 & 76.00 $\pm$ 2.83 & 8.80 $\pm$ 7.69 \\
+\bottomrule
+\end{tabular}
+}
+\end{table*}
+
+\begin{figure*}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figs/reviewer_ablation.pdf}
+    \caption{Controlled ablations over corruption mode and pooling strategy. Bars show mean values over five random seeds; whiskers show standard deviation.}
+    \label{fig:reviewer_ablation}
+\end{figure*}
+
+The results do not support a universal claim that Gaussian corruption is always superior to discrete masking or no corruption. Instead, they show that performance is dataset- and pooling-dependent. We therefore retain Gaussian corruption as a practical continuous-noise regularizer that is compatible with the SCE reconstruction objective, not as a universally optimal default. Mask-token corruption is a competitive alternative in some StreamSpot and Wget settings and should be treated as a configurable design choice. On StreamSpot, global pooling is consistently stronger than type-aware pooling, while the three corruption choices are close under global pooling. On Wget, type-aware pooling improves F1-score and reduces the false-positive rate across all corruption modes, supporting the use of dataset-conditional pooling for this benchmark. The subsequent Wget rescue grid and epoch sweep identified the Gaussian/no-edge configuration in Table \ref{tab:revised_default_check} as the strongest observed repeated-run setting among the tested rescue candidates. The pooling choice uses known entity-type structure of the benchmark rather than attack labels, but it remains a dataset-level inductive bias rather than an automatically selected component. The Wget standard deviations are also visibly larger than those on StreamSpot, so we treat small single-run differences on Wget cautiously and report them as trends rather than decisive margins.
+
+To test whether the graph-level trends also hold for node-level Trace, we repeated the corruption-mode comparison on DARPA E3 Trace under the same five-seed protocol (Table \ref{tab:trace_corruption}). In this node-level setting, Gaussian corruption gives the strongest mean F1-score and lowest mean FPR among the three tested corruption modes. The absolute values in this table are lower than the revised Trace main estimate because this stress protocol uses the edge-loss setting and default detector configuration rather than the no-edge and explicit iForest setting used in Table \ref{tab:revised_default_check}. This does not overturn the dataset-dependent conclusion from StreamSpot and Wget, but it supports Gaussian corruption as a deliberate and empirically useful default for the Trace-style entity-level APT setting.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{DARPA E3 Trace corruption-mode ablation. Values are mean $\pm$ standard deviation over five training seeds under the controlled stress protocol.}
+\label{tab:trace_corruption}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Corruption} & \textbf{AUC(\%)} & \textbf{Precision(\%)} & \textbf{Recall(\%)} & \textbf{F1(\%)} & \textbf{FPR(\%)}\\
+\midrule
+Gaussian & \textbf{94.08 $\pm$ 2.74} & \textbf{66.25 $\pm$ 9.87} & 100.00 $\pm$ 0.00 & \textbf{79.35 $\pm$ 7.34} & \textbf{5.95 $\pm$ 2.74}\\
+Mask token & 91.98 $\pm$ 2.66 & 58.79 $\pm$ 8.27 & 99.78 $\pm$ 0.48 & 73.71 $\pm$ 6.44 & 8.03 $\pm$ 2.67\\
+None & 92.97 $\pm$ 2.08 & 61.63 $\pm$ 6.57 & \textbf{100.00 $\pm$ 0.00} & 76.09 $\pm$ 5.17 & 7.06 $\pm$ 2.09\\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Empirical comparison between the original cyclic provenance construction and a first-seen DAG approximation on DARPA E3 Trace. The DAG approximation orients each edge from the lower first-seen node id to the higher first-seen node id, preserving node set and edge attributes but changing direction semantics. Values are mean $\pm$ standard deviation over five detector seeds using one fixed trained embedding model and the default iForest setting (\texttt{n\_estimators=100}, \texttt{contamination=auto}, \texttt{max\_samples=auto}). This table isolates graph-construction effects under a detector-level stress test rather than training-seed variation or the tuned Trace protocol used in Table \ref{tab:trace_multiseed}.}
+\label{tab:cycle_dag}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Construction} & \textbf{AUC(\%)} & \textbf{Precision(\%)} & \textbf{Recall(\%)} & \textbf{F1(\%)} & \textbf{FPR(\%)} \\
+\midrule
+Cyclic original & 92.57 $\pm$ 2.50 & 60.59 $\pm$ 7.84 & 99.99 $\pm$ 0.01 & 75.21 $\pm$ 6.17 & 7.45 $\pm$ 2.49 \\
+First-seen DAG & 90.88 $\pm$ 1.31 & 54.82 $\pm$ 3.61 & 99.36 $\pm$ 0.58 & 70.59 $\pm$ 2.87 & 9.12 $\pm$ 1.32 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+This experiment does not show equivalence between cyclic and DAG constructions. Its absolute F1 values should not be compared directly with the tuned repeated-run Trace result in Table \ref{tab:trace_multiseed}, because this control deliberately uses the default iForest configuration to expose construction-level differences under identical detector settings. The mean cosine similarity between cyclic and first-seen-DAG test embeddings is 0.704 (median 0.777), indicating that edge-direction changes materially affect the learned representations. We therefore keep the cyclic construction used by NIMBLE and treat temporal versioning as a separate graph-construction design choice rather than as an interchangeable preprocessing step.
+
+\subsubsection{Micro-Architecture Ablation}
+We further ablated specific intra-layer mechanisms to justify our design choices. These micro-architecture tables are diagnostic single-configuration checks unless a caption explicitly reports five-seed variation; the primary repeated-run estimates remain the revised rows in Table \ref{tab:nimble_comparison} and Table \ref{tab:revised_default_check}.
+
+\vspace{2mm}
+\noindent\textbf{Aggregator Selection.} 
+Table \ref{tab:aggregator_results} details the impact of different neighborhood aggregator functions (Mean, Max, Sum). The \textit{Max} aggregator consistently delivers high robustness, peaking the F1-Score on DARPA E3 Trace at 99.60\%. Conversely, the \textit{Sum} aggregator proves highly unstable in dense graphs, suffering a severe performance collapse on the Trace dataset (AUC dropping to 79.76\%).
+
+\begin{table*}[htbp]
+\centering
+\scriptsize
+\caption{Impact of Neighborhood Aggregator Functions}
+\label{tab:aggregator_results}
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Dataset} & \textbf{Variant} & \textbf{AUC(\%)} & \textbf{F1-Score(\%)} & \textbf{Precision(\%)} & \textbf{Recall(\%)} \\
+\midrule
+DARPA E3 Trace & Mean & 99.90 & 97.63 & 95.38 & 99.99 \\
+DARPA E3 Trace & Max & \textbf{99.92} & \textbf{99.60} & \textbf{99.22} & 99.98 \\
+DARPA E3 Trace & Sum & 79.76 & 52.19 & 35.31 & 99.99 \\
+\midrule
+Wget & Mean & 88.77 & 84.98 & 86.53 & 83.48 \\
+Wget & Max & \textbf{89.00} & 85.50 & 85.73 & \textbf{85.28} \\
+Wget & Sum & 88.51 & \textbf{87.01} & \textbf{89.79} & 84.40 \\
+\midrule
+StreamSpot & Mean & \textbf{99.79} & \textbf{98.17} & \textbf{97.41} & 98.95 \\
+StreamSpot & Max & 99.78 & 98.11 & 97.29 & 98.95 \\
+StreamSpot & Sum & 90.93 & 93.35 & 91.67 & 95.10 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\vspace{2mm}
+\noindent\textbf{Edge Reconstruction Module.} 
+Finally, we evaluated the necessity of the edge reconstruction objective under a five-seed on/off protocol (Table \ref{tab:edge_recon_results}). The result is mixed. StreamSpot is unchanged within this protocol, while Wget and DARPA E3 Trace obtain higher mean F1-scores without the edge-reconstruction loss. We therefore interpret edge reconstruction as an optional auxiliary structural regularizer rather than as a universally beneficial component, and the revised default check in Table \ref{tab:revised_default_check} uses the no-edge setting for all three repeated-run NIMBLE rows.
+
+\begin{table*}[htbp]
+\centering
+\footnotesize
+\caption{Impact of edge reconstruction on performance. Values are mean $\pm$ standard deviation over five training seeds.}
+\label{tab:edge_recon_results}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Dataset} & \textbf{Variant} & \textbf{AUC(\%)} & \textbf{F1(\%)} & \textbf{Precision(\%)} & \textbf{Recall(\%)} & \textbf{FPR(\%)} \\
+\midrule
+DARPA E3 Trace & With Edge Recon & 94.08 $\pm$ 2.74 & 79.35 $\pm$ 7.34 & 66.25 $\pm$ 9.87 & \textbf{100.00 $\pm$ 0.00} & 5.95 $\pm$ 2.74 \\
+DARPA E3 Trace & Without Edge Recon & \textbf{94.61 $\pm$ 1.66} & \textbf{80.49 $\pm$ 4.92} & \textbf{67.67 $\pm$ 6.88} & 99.78 $\pm$ 0.47 & \textbf{5.40 $\pm$ 1.64} \\
+\midrule
+Wget & With Edge Recon & 86.62 $\pm$ 3.69 & 81.48 $\pm$ 3.22 & \textbf{89.92 $\pm$ 13.47} & 76.80 $\pm$ 10.73 & \textbf{12.00 $\pm$ 18.55} \\
+Wget & Without Edge Recon & \textbf{88.93 $\pm$ 3.40} & \textbf{84.96 $\pm$ 3.64} & 86.91 $\pm$ 10.84 & \textbf{84.80 $\pm$ 9.12} & 15.20 $\pm$ 16.59 \\
+\midrule
+StreamSpot & With Edge Recon & 98.90 $\pm$ 1.39 & 98.52 $\pm$ 0.49 & 97.09 $\pm$ 0.94 & 100.00 $\pm$ 0.00 & 3.00 $\pm$ 1.00 \\
+StreamSpot & Without Edge Recon & 98.90 $\pm$ 1.39 & 98.52 $\pm$ 0.49 & 97.09 $\pm$ 0.94 & 100.00 $\pm$ 0.00 & 3.00 $\pm$ 1.00 \\
+\bottomrule
+\end{tabular}
+}
+\end{table*}
+
+\begin{table*}[htbp]
+\centering
+\footnotesize
+\caption{Wget-focused rescue and epoch-sweep checks. Values are mean $\pm$ standard deviation over five training seeds. The 5-epoch Gaussian/no-edge setting is retained as the revised Wget default because the longer 10/20-epoch sweeps did not improve mean F1.}
+\label{tab:wget_rescue_sweep}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{llllccc}
+\toprule
+\textbf{Corruption} & \textbf{Edge loss} & \textbf{Epochs} & \textbf{iForest setting} & \textbf{AUC(\%)} & \textbf{F1(\%)} & \textbf{FPR(\%)} \\
+\midrule
+Gaussian & Off & 5 & 100-auto-auto & \textbf{88.93 $\pm$ 3.40} & \textbf{84.96 $\pm$ 3.64} & 15.20 $\pm$ 16.59 \\
+Mask token & On & 10 & 100-auto-auto & 86.81 $\pm$ 4.69 & 83.40 $\pm$ 5.61 & \textbf{7.20 $\pm$ 5.22} \\
+None & On & 10 & 100-auto-auto & 87.36 $\pm$ 4.08 & 83.34 $\pm$ 4.12 & \textbf{7.20 $\pm$ 4.38} \\
+Mask token & Off & 10 & 100-auto-auto & 86.34 $\pm$ 3.83 & 83.24 $\pm$ 3.57 & 18.40 $\pm$ 17.57 \\
+Mask token & On & 20 & 100-auto-auto & 85.85 $\pm$ 4.11 & 83.21 $\pm$ 4.28 & 17.60 $\pm$ 21.65 \\
+\bottomrule
+\end{tabular}
+}
+\end{table*}
+
+\vspace{2mm}
+\noindent\textbf{Representation Readout at Inference.}
+Because the training objective uses cross-layer concatenation whereas inference uses final-layer embeddings for efficiency, we also evaluated the two representation readouts under the same downstream detector. Table \ref{tab:representation_readout} shows that the final-layer readout is competitive with concatenation across the three tested datasets. The differences are small on DARPA E3 Trace and StreamSpot, while Wget slightly favors concatenation. We therefore treat the final-layer readout as an efficiency-oriented engineering choice rather than a theoretically lossless replacement.
+
+\begin{table*}[htbp]
+\centering
+\footnotesize
+\caption{Impact of representation readout used for downstream anomaly scoring.}
+\label{tab:representation_readout}
+\begin{tabular}{llcc}
+\toprule
+\textbf{Dataset} & \textbf{Readout} & \textbf{AUC(\%)} & \textbf{F1-Score(\%)} \\
+\midrule
+DARPA E3 Trace & Cross-layer concatenation & 99.90 & 97.63 \\
+DARPA E3 Trace & Final layer & \textbf{99.97} & \textbf{97.77} \\
+\midrule
+Wget & Cross-layer concatenation & \textbf{89.11} & \textbf{85.58} \\
+Wget & Final layer & 88.83 & 84.83 \\
+\midrule
+StreamSpot & Cross-layer concatenation & \textbf{99.76} & 98.13 \\
+StreamSpot & Final layer & 99.48 & \textbf{98.29} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\noindent\textbf{Impact of Downstream Classifiers}
+To examine how much the downstream detector contributes to performance, we substitute iForest with two alternative detectors, LOF and One-Class SVM, on the same embedding pipeline. Table \ref{tab:classifier_impact} reports the resulting detection performance, computational efficiency, and memory overhead as a diagnostic detector-swap check rather than as a replacement for the five-seed main results.
+
+As shown in Table \ref{tab:classifier_impact}, iForest achieves the strongest diagnostic detector-swap performance (F1-score of 99.70\% and AUC of 99.96\%), outperforming both One-Class SVM (F1: 91.43\%) and LOF (F1: 33.95\%) under this fixed-setting experiment. This absolute value should not be compared directly with the five-seed main Trace estimate, which uses the revised no-edge repeated-run configuration. One-Class SVM also has substantially larger absolute cost in this setting: its fit time is 24.1946 s, inference time is 213.8603 s, and peak memory usage is 339.26 MB, compared with 0.1105 s, 1.5617 s, and 31.39 MB for iForest. This supports a pragmatic preference for iForest without presenting the detector comparison as a hardware-independent speedup claim.
+
+In contrast, iForest offers a favorable trade-off between detection performance and engineering efficiency in this detector-swap experiment: it maintains a low FPR (0.06\%) and high recall (99.98\%) while requiring modest computational resources (total time: 1.67 s, peak memory: 31.39 MB). This justifies our choice of iForest as the downstream detector used in the main pipeline. The experiment supports modular replacement at the level of the frozen embeddings, but not a claim of seamless zero-tuning interchangeability since different detectors react differently to the embedding landscape.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{iForest hyperparameter sensitivity on Wget and DARPA E3 Trace. We show the default setting and the strongest observed setting in a retrospective grid over \texttt{n\_estimators} $\in \{50,100,200\}$, \texttt{max\_samples} $\in \{\texttt{auto},0.5,1.0\}$, and \texttt{contamination} $\in \{\texttt{auto},0.01,0.05,0.1\}$. Values are mean $\pm$ standard deviation over five detector seeds using fixed embeddings; training-seed variation for the selected Trace setting is reported separately in Table \ref{tab:trace_multiseed}.}
+\label{tab:iforest_sensitivity_selected}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{llccc}
+\toprule
+\textbf{Dataset} & \textbf{iForest setting} & \textbf{AUC(\%)} & \textbf{F1(\%)} & \textbf{FPR(\%)} \\
+\midrule
+Wget & default: 100, auto, auto & 90.46 $\pm$ 0.76 & 85.93 $\pm$ 2.06 & 7.20 $\pm$ 5.22 \\
+Wget & strongest observed grid: 200, auto, auto & 90.69 $\pm$ 0.66 & 86.93 $\pm$ 2.23 & 7.20 $\pm$ 3.35 \\
+Trace & default: 100, auto, auto & 92.57 $\pm$ 2.50 & 75.21 $\pm$ 6.17 & 7.45 $\pm$ 2.49 \\
+Trace & strongest observed grid: 200, 1.0, auto & 99.19 $\pm$ 0.21 & 96.47 $\pm$ 0.86 & 0.81 $\pm$ 0.21 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+The sensitivity results show that iForest is not parameter-free. Wget is relatively stable across the tested grid, while DARPA E3 Trace is highly sensitive to \texttt{max\_samples}; using all available fitted samples substantially improves F1-score and reduces FPR. We therefore report the detector settings explicitly and avoid describing the downstream detector as a tuning-free component.
+
+\begin{table*}[t]
+\centering
+\caption{Impact of Different Downstream Classifiers on NIMBLE Performance}
+\label{tab:classifier_impact}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{lcccccccccccccc}
+\toprule
+Detector & AUC (\%) & F1-Score (\%) & Precision (\%) & Recall (\%) & FPR (\%) & TP & FP & TN & FN & Fit Time (s) & Infer Time (s) & Total Time (s) & Peak Mem (MB) \\
+\midrule
+iForest & \textbf{99.96} & \textbf{99.70} & \textbf{99.42} & 99.98 & \textbf{0.06} & 68080 & 370 & 615651 & 6 & 0.1105 & 1.5617 & 1.6722 & 31.3862 \\
+LOF & 57.01 & 33.95 & 20.45 & 99.98 & 42.99 & 68071 & 264870 & 351151 & 15 & 1.3915 & 17.4809 & 18.8724 & 266.1903 \\
+OneClassSVM & 97.93 & 91.43 & 84.22 & 99.99 & 2.07 & 68082 & 12758 & 603263 & 4 & 24.1946 & 213.8603 & 238.0549 & 339.2624 \\
+\bottomrule
+\end{tabular}
+}
+\vspace{-0.5em} 
+\footnotesize
+\end{table*}
+
+% ==========================================
+% Section: Parameter Sensitivity Analysis
+% ==========================================
+\subsection{Parameter Sensitivity Analysis (RQ3)}
+\label{subsec:sensitivity}
+
+To characterize the sensitivity of our framework under the tested settings, we conducted a systematic sensitivity analysis. Rather than claiming a label-free search for a globally optimal configuration, we report representative trends for the model architecture hyperparameters (epochs, hidden dimension, and encoder layers), the loss balancing term $\lambda$, and the noise injection rate.
+
+% --- 1. Hyperparameter Study ---
+\subsubsection{Impact of Model Hyperparameters}
+
+We evaluate sensitivity to training epochs, hidden dimension, and graph depth while keeping the remaining parameters fixed at dataset-specific defaults; detailed plots are provided in the supplementary figures. Epoch variation has little effect within the tested ranges (2--8 for StreamSpot/Wget and 25--75 for DARPA E3 Trace). Hidden dimension is also stable on StreamSpot and Wget, whereas Trace favors a moderate hidden size of 64; larger dimensions slightly reduce precision and increase FPR. Increasing graph depth from 3 to 5 mildly weakens Wget, consistent with over-smoothing, but has little effect on StreamSpot. These trends indicate relative stability within the tested ranges, but they are retrospective sensitivity checks rather than a label-free hyperparameter-selection protocol.
+
+
+% --- 2. Lambda Study ---
+\subsubsection{Sensitivity to Loss Balancing Term ($\lambda$)}
+\label{subsec:lambda_parameter}
+
+The hyperparameter $\lambda \ge 0$ in the objective function $\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{attr}} + \lambda \mathcal{L}_{\text{struct}}$ controls the trade-off between attribute reconstruction and structure reconstruction. Table \ref{tab:lambda_results} reports representative low, medium, and high settings for each dataset.
+
+Table \ref{tab:lambda_results} presents the detailed numerical outcomes; the corresponding visual plots are provided as supplementary figures to avoid overcrowding the main text.
+
+\begin{itemize}
+    \item \textbf{Structural vs. Attribute Dominance:} The strongest observed $\lambda$ varies by dataset within this retrospective grid. \textbf{StreamSpot} and \textbf{DARPA E3 Trace} remain fairly stable across the reported settings. For \textbf{DARPA E3 Trace}, $\lambda=5.0$ yields the strongest observed F1-score in Table \ref{tab:lambda_results}, which is consistent with structure playing an important role on this benchmark.
+    \item \textbf{Wget Dataset:} \textbf{Wget} shows stronger results at lower structural weight in this grid. The highest reported AUC (88.80\%) is obtained at $\lambda=0.1$, and the F1-score decreases as $\lambda$ increases. This suggests that the anomalies captured on Wget are reflected more strongly in local attributes than in the global topology summarized by the pooled embedding.
+\end{itemize}
+
+\begin{table*}[htbp]
+\centering
+\scriptsize
+\caption{Impact of $\lambda$ on Detection Performance}
+\label{tab:lambda_results}
+\begin{tabular}{l c c c c c}
+\toprule
+\textbf{Dataset} & \boldmath$\lambda$ & \textbf{AUC(\%)} & \textbf{F1-Score(\%)} & \textbf{Precision(\%)} & \textbf{Recall(\%)} \\
+\midrule
+StreamSpot & 0.1 & 98.14 & 98.31 & 96.83 & 99.84 \\
+StreamSpot & 0.5 & \textbf{98.16} & 98.20 & 96.56 & 99.89 \\
+StreamSpot & 1.0 & 98.12 & 98.18 & 96.51 & 99.90 \\
+StreamSpot & 5.0 & 97.59 & \textbf{98.37} & 96.84 & 99.95 \\
+\midrule
+DARPA E3 Trace & 0.1 & \textbf{99.99} & 99.10 & 98.23 & 99.98 \\
+DARPA E3 Trace & 1.0 & 99.97 & 99.30 & 98.64 & 99.98 \\
+DARPA E3 Trace & 5.0 & 99.96 & \textbf{99.34} & 98.71 & 99.98 \\
+\midrule
+Wget & 0.1 & \textbf{88.80} & \textbf{84.60} & 85.26 & 83.96 \\
+Wget & 1.0 & 88.67 & 84.39 & 85.79 & 83.04 \\
+Wget & 10.0 & 88.27 & 83.83 & 85.96 & 81.80 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% --- 3. Noise Rate Study ---
+\subsubsection{Robustness to Noise Injection Rate}
+
+Finally, we analyzed the impact of the attribute-corruption/noise rate (10\% to 90\%). The detailed visual plots are provided as supplementary figures, while the main manuscript reports the numerical outcomes in Table \ref{tab:noiserate_full}.
+
+The comprehensive results in Table \ref{tab:noiserate_full} highlight the following:
+
+\begin{itemize}
+    \item \textbf{Stability:} The framework shows relative stability in AUC across the tested noise-rate range. For \textbf{StreamSpot}, AUC fluctuated minimally (98.00\%-98.30\%). \textbf{DARPA E3 Trace} maintained $\approx 99.97\%$ in this diagnostic sensitivity table.
+    \item \textbf{Strongest observed range:} A noise rate between \textbf{20\% and 40\%} gives the highest observed AUC on StreamSpot (98.30\%) within this grid, while 40\% gives the highest observed AUC for Wget (87.72\%) and DARPA (99.97\%). We treat this as retrospective sensitivity evidence, not as an attack-label-free tuning rule.
+    \item \textbf{Computational Cost:} The noise rate has no significant impact on training or evaluation time within the tested range.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Impact of Noise Rate on Performance and Efficiency}
+\label{tab:noiserate_full}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{l c c c c c}
+\toprule
+\textbf{Dataset} & \textbf{Noise Rate (\%)} & \textbf{AUC(\%)} & \textbf{F1-Score(\%)} & \textbf{Train Time(s)} & \textbf{Eval Time(s)} \\
+\midrule
+StreamSpot & 10 & 98.20 & 98.23 & 39.82 & 12.23 \\
+StreamSpot & 20 & \textbf{98.30} & 98.21 & 39.96 & 12.63 \\
+StreamSpot & 50 & 98.24 & 98.16 & 39.60 & 12.82 \\
+StreamSpot & 90 & 98.01 & \textbf{98.26} & 39.89 & 12.40 \\
+\midrule
+DARPA E3 Trace & 10 & 99.96 & \textbf{99.31} & 117.81 & 873.93 \\
+DARPA E3 Trace & 40 & \textbf{99.97} & 99.25 & 115.57 & 875.10 \\
+DARPA E3 Trace & 80 & 99.96 & 99.29 & 113.50 & 884.12 \\
+\midrule
+Wget & 10 & 87.63 & 83.33 & 20.47 & 10.30 \\
+Wget & 40 & \textbf{87.72} & \textbf{83.50} & 19.31 & 10.47 \\
+Wget & 90 & 87.51 & 83.28 & 19.75 & 10.07 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\textbf{Post hoc sensitivity observations.} To avoid implying a label-free deployment-time model-selection rule, we summarize the following retrospective observations from the sensitivity grids:
+
+\begin{itemize}
+    \item \textbf{APT-like Scenarios (e.g., DARPA E3 Trace):} Within the tested settings, a relatively larger structural weight (e.g., $\lambda=5.0$) and moderate noise rate are associated with stronger observed results. Deeper settings within the explored range are more helpful here than on the smaller datasets.
+    \item \textbf{Supply-Chain Scenarios (e.g., Wget):} Lower structural weight and shallower aggregation are associated with stronger observed results within the tested range, which is consistent with anomalies being reflected more strongly in local attribute patterns than in long-range topology.
+    \item \textbf{General Web-Behavior Scenarios (e.g., StreamSpot):} A balanced loss objective and moderate noise rate are adequate within the tested grid; extra depth yields limited benefit on this dataset.
+\end{itemize}
+
+These observations provide post hoc configuration guidance for future deployments; they are not presented as an attack-label-free hyperparameter-selection rule.
+
+
+\subsection{Efficiency and Resource Overhead}
+\label{subsec:overhead_analysis}
+
+To contextualize the computational cost of NIMBLE, we evaluate its training time, inference time, and memory footprint on the DARPA E3 Trace dataset and compare them with runtimes reported for representative prior systems. Because these baseline runtimes are taken from separate publications with different hardware and software stacks, the comparison below should be read as a rough contextualization rather than as a strict like-for-like benchmark.
+
+\vspace{2mm}
+\noindent\textbf{Training and Inference Time.} 
+Prior provenance graph learning methods often suffer from severe computational bottlenecks. For instance, ShadeWatcher reports a full day (24 hours) of training on the DARPA E3 Trace dataset, while MAGIC reports a substantially shorter runtime of roughly 28 minutes on the same dataset \citep{zeng2022}. 
+
+Under our reported configuration (3 layers, 64 hidden dimensions), NIMBLE completes training on DARPA E3 Trace in \textbf{283.25 seconds} (under 5 minutes). This wall-clock time is lower than the reported runtime of MAGIC (roughly 28 minutes) and far below the day-long runtime reported for ShadeWatcher, but the hardware mismatch prevents us from making a strict speedup claim. Evaluation completes in 875.10 seconds for the full two-week graph. The main engineering reason is that the expensive graph encoder is run once per batch, after which anomaly scoring is delegated to a lightweight detector in embedding space.
+
+\vspace{2mm}
+\noindent\textbf{Memory Consumption and Throughput.} 
+In addition to temporal efficiency, NIMBLE maintains a bounded batch-wise memory footprint. On DARPA E3 Trace (15.40 GB total trace size), peak GPU memory usage remains at approximately 4.84 GB, which fits on commodity GPUs and helps avoid the out-of-memory failures often associated with whole-graph processing. Because the system processes sliding-window batches rather than a single monolithic graph, we describe the method as batch-wise memory efficient. Using the reported 875.10-second evaluation time for a two-week trace, the throughput is approximately one minute of processing per day of logs. This supports a claim of practical low-latency monitoring, but not an unconditional claim that the entire pipeline is lightweight under every deployment regime.
+
+\section{Limitations and Future Work}
+
+While our proposed framework demonstrates strong performance in detecting anomalies via provenance graphs, we acknowledge several limitations inherent to the current design and dataset constraints. These challenges point toward critical directions for future research.
+
+We note that our graph construction permits cycles (unlike strict DAG versions that use per-event versioning). The cyclic-vs-DAG ablation in Table \ref{tab:cycle_dag} shows that a first-seen DAG approximation is not equivalent to the cyclic construction used by NIMBLE, so explicit temporal versioning should be treated as a separate modeling choice rather than a harmless preprocessing substitution.
+
+This study does not evaluate robustness to adversarial topology spoofing. The current corruption process perturbs node attributes only; although the auxiliary edge-reconstruction loss encourages structure awareness, it is not an explicit adversarial defense against carefully forged provenance subgraphs.
+
+The public benchmarks used in this study also show signs of saturation. StreamSpot and DARPA E3 Trace leave only a small numerical margin among several strong systems, so small differences in F1-score should be interpreted cautiously unless supported by repeated runs and controlled baseline reproduction. We added a five-training-seed DARPA E3 Trace validation and a non-paired bootstrap against the cited MAGIC point; however, we were not able to conduct a valid paired significance test against MAGIC without per-example predictions or repeated-run outputs for that baseline. Future evaluation on harder and more recent benchmarks, such as OpTC or DARPA TC E5, would provide a stronger test of generalization.
+
+Finally, the iForest sensitivity grid in Table \ref{tab:iforest_sensitivity_selected} shows that detector settings can materially affect DARPA E3 Trace results, especially through \texttt{max\_samples}. This improves transparency but also means that deployment should validate detector settings on a benign validation stream rather than assuming the default iForest configuration is universally stable.
+
+\subsection{False Positives from Unseen Benign Behaviors}
+A fundamental limitation of our anomaly-based detection paradigm is its reliance on a closed-world assumption: the model learns to define ``normality'' solely based on the training data provided. In dynamic and evolving system environments, valid user behaviors and system operations change over time (e.g., software updates, new application installations, or legitimate but rare administrative tasks). Since our GraphSAGE encoder has not encountered these novel yet benign patterns during training, it is liable to reconstruct them poorly or assign them distinct embeddings, resulting in high anomaly scores. These false alarms can contribute to alert fatigue for security analysts, who must distinguish between actual intrusions and mere deviations from the historical baseline.
+
+\textbf{Future Work:} To address this challenge, we aim to transition from a static training model to an adaptive, continuous learning framework. We plan to explore \textit{incremental learning} or \textit{human-in-the-loop} active learning strategies, where the model can efficiently update its definition of normality by incorporating verified false positives back into the training set without catastrophic forgetting.
+
+\subsection{Data Quality and Benignity Assumptions}
+The efficacy of our self-supervised training relies heavily on the quality and representativeness of the ``normal'' baseline data. We observed two primary issues:
+\begin{itemize}
+    \item \textbf{Dataset Limitations:} Existing public benchmarks like DARPA E3 Trace have inherent constraints, including short collection durations, scripted user activities, and a limited scope of user-facing applications. These synthetic environments may not fully capture the stochasticity and evolution of real-world system behavior over long periods.
+    \item \textbf{Label Noise:} Our framework operates under the assumption that the training data is purely benign. In real-world deployments, guaranteeing a perfectly clean training set is impractical; the ``benign'' baseline may inadvertently contain hidden noise or low-profile attacks (data contamination).
+\end{itemize}
+
+\textbf{Future Work:} To mitigate these issues, we aim to explore Robust Learning paradigms that can tolerate label noise during the training phase. Additionally, we intend to validate the model on larger-scale, longitudinal production datasets to assess its adaptability to concept drift in dynamic environments.
+
+\subsection{Vulnerability to Log Integrity Attacks}
+Our system fundamentally depends on the completeness and integrity of the input audit logs. A sophisticated attacker, after gaining root privileges, might attempt to evade detection by tampering with or deleting the audit logs (e.g., clearing \texttt{/var/log}) before the system processes them. Since our graph construction is downstream of the logging facility, such \textit{post-intrusion} evasion techniques could blind the detection engine.
+
+\textbf{Future Work:} Addressing this weakness requires securing the data pipeline itself. We propose integrating the detection system with tamper-resistant logging mechanisms, such as forward-integrity logging protocols or blockchain-based immutable storage. Furthermore, moving from batch processing to real-time streaming analysis would allow the system to capture and flag malicious events before the attacker has the opportunity to wipe the traces.
+
+\section{Conclusion}
+
+This study presents NIMBLE as a modular self-supervised framework for provenance-graph anomaly detection rather than as a monolithic detector. The experiments reveal three practical lessons. First, GraphSAGE-based representation learning is the most stable architectural contributor, especially on Wget and DARPA E3 Trace. Second, denoising and auxiliary edge reconstruction behave as dataset-dependent regularizers: they can help in Trace-style node-level settings, but they should remain configurable rather than mandatory. Third, BQTS makes deployment-time thresholding auditable from held-out benign validation scores, and it is most reliable when the benign validation pool is sufficiently large.
+
+These findings position NIMBLE as a practical and auditable pipeline for settings that benefit from frozen graph embeddings, decoupled iForest scoring, and explicit benign-validation thresholds. Its strongest demonstrated regime is node-level provenance detection with an iForest scorer, while Wget exposes a boundary case for pooled graph-level supply-chain detection and motivates more principled benign-only configuration selection. The exploratory Wget BQTS stress sweep suggests that the weak default Wget row reflects configuration sensitivity, but selecting such configurations without post hoc label inspection remains future work. Fully label-free hyperparameter selection, repeated-run reproduction of all main baselines, and harder benchmark evaluation remain important future work.
+
+\section*{Code and Data Availability}
+
+We provide an anonymized artifact containing the core NIMBLE implementation, experiment drivers, configuration files, raw seed-level outputs, summary tables, and plotting/table-generation scripts for the revision experiments. The artifact covers the BQTS protocol, controlled corruption/pooling ablations, MAGIC-style matched-compute ablation, Trace controls, Wget robustness checks, and the exploratory Wget BQTS stress sweep. It is available as supplementary material with the resubmission package and through an \href{https://anonymous.4open.science/r/NIMBLE-anonymous-artifact-E1B5/}{anonymous mirror}. The artifact does not include raw provenance datasets, large checkpoints or embedding caches, third-party baseline implementations, or per-instance predictions from prior papers; those items are either externally distributed, too large for the review artifact, or unavailable from cited baseline reports.
+
+\appendix
+\section{Schematic GraphSAGE Update}
+\label{app:graphsage_schematic}
+
+For completeness, we include the schematic update expression used to describe the GraphSAGE-style message flow in NIMBLE. This expression is intended as an abstract description of the encoder's self- and neighborhood-message components rather than as a line-by-line representation of the DGL implementation:
+\begin{equation}
+\label{eq:graphsage_update}
+\begin{aligned}
+    \mathbf{m}_{u\to v}^{(l)}
+    &= \mathbf{W}_{\mathrm{neigh}}^{(l)} \mathbf{h}_u^{(l-1)}
+       + \mathbf{W}_{e}^{(l)} \mathbf{e}_{uv},
+       \quad u\in\mathcal{N}(v),\\
+    \mathbf{m}_{v}^{(l)}
+    &= \operatorname{AGG}\!\left(
+       \left\{\mathbf{m}_{u\to v}^{(l)}:u\in\mathcal{N}(v)\right\}
+       \right),\\
+    \mathbf{h}_v^{(l)}
+    &= \phi\!\left(
+       \mathbf{W}_{\mathrm{self}}^{(l)}\mathbf{h}_v^{(l-1)}
+       + \mathbf{m}_{v}^{(l)}
+       \right).
+\end{aligned}
+\end{equation}
+where $\operatorname{AGG}(\cdot)$ is an order-invariant aggregator (mean/max/sum), $\mathbf{e}_{uv}$ is the edge feature for $(u,v)$, $\mathbf{W}^{(l)}_{\mathrm{self}},\mathbf{W}^{(l)}_{\mathrm{neigh}}\in\mathbb{R}^{d_l\times d_{l-1}}$, $\mathbf{W}^{(l)}_e\in\mathbb{R}^{d_l\times d_e}$, and $\phi(\cdot)$ denotes activation together with any normalization or residual operation used in the implementation.
+
+\section*{Acknowledgements}
+
+Acknowledgements are omitted from the blind-review version.
+
+% \appendix
+% \section{My Appendix}
+%Appendix sections are coded under \verb+\appendix+.
+
+% verb+\printcredits+ command is used after appendix sections to list 
+%author credit taxonomy contribution roles tagged using \verb+\credit+ 
+% in frontmatter.
+
+% \printcredits
+
+%% Loading bibliography style file
+%\bibliographystyle{model1-num-names}
+\bibliographystyle{cas-model2-names}
+
+
+% Loading bibliography database
+\bibliography{cas-refs}
+
+
+%\vskip3pt
+
+\end{document}

@@ -1,0 +1,347 @@
+\begin{thebibliography}{34}
+\expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\href}[2]{#2}
+\providecommand{\path}[1]{#1}
+\providecommand{\DOIprefix}{doi:}
+\providecommand{\ArXivprefix}{arXiv:}
+\providecommand{\URLprefix}{URL: }
+\providecommand{\Pubmedprefix}{pmid:}
+\providecommand{\doi}[1]{\href{http://dx.doi.org/#1}{\path{#1}}}
+\providecommand{\Pubmed}[1]{\href{pmid:#1}{\path{#1}}}
+\providecommand{\bibinfo}[2]{#2}
+\ifx\xfnm\relax \def\xfnm[#1]{\unskip,\space#1}\fi
+%Type = Article
+\bibitem[{Alshamrani et~al.(2019)Alshamrani, Myneni, Chowdhary and
+  Huang}]{Alshamrani2019}
+\bibinfo{author}{Alshamrani, A.}, \bibinfo{author}{Myneni, S.},
+  \bibinfo{author}{Chowdhary, A.}, \bibinfo{author}{Huang, D.},
+  \bibinfo{year}{2019}.
+\newblock \bibinfo{title}{A {{Survey}} on {{Advanced Persistent Threats}}:
+  {{Techniques}}, {{Solutions}}, {{Challenges}}, and {{Research
+  Opportunities}}}.
+\newblock \bibinfo{journal}{IEEE Communications Surveys \& Tutorials}
+  \bibinfo{volume}{21}, \bibinfo{pages}{1851--1877}.
+%Type = Inproceedings
+\bibitem[{Ayoade et~al.(2020)Ayoade, Akbar, Sahoo, Gao, Agarwal, Jee, Khan and
+  Singhal}]{Ayoade2020}
+\bibinfo{author}{Ayoade, G.}, \bibinfo{author}{Akbar, K.A.},
+  \bibinfo{author}{Sahoo, P.}, \bibinfo{author}{Gao, Y.},
+  \bibinfo{author}{Agarwal, A.}, \bibinfo{author}{Jee, K.},
+  \bibinfo{author}{Khan, L.}, \bibinfo{author}{Singhal, A.},
+  \bibinfo{year}{2020}.
+\newblock \bibinfo{title}{Evolving {{Advanced Persistent Threat Detection}}
+  using {{Provenance Graph}} and {{Metric Learning}}}, in:
+  \bibinfo{booktitle}{2020 {{IEEE Conference}} on {{Communications}} and
+  {{Network Security}} ({{CNS}})}, pp. \bibinfo{pages}{1--9}.
+%Type = Inproceedings
+\bibitem[{Baldi(2012)}]{Baldi2012}
+\bibinfo{author}{Baldi, P.}, \bibinfo{year}{2012}.
+\newblock \bibinfo{title}{Autoencoders, {{Unsupervised Learning}}, and {{Deep
+  Architectures}}}, in: \bibinfo{booktitle}{Proceedings of {{ICML Workshop}} on
+  {{Unsupervised}} and {{Transfer Learning}}}, \bibinfo{publisher}{{JMLR
+  Workshop and Conference Proceedings}}. pp. \bibinfo{pages}{37--49}.
+%Type = Inproceedings
+\bibitem[{Du et~al.(2017)Du, Li, Zheng and Srikumar}]{Du2017}
+\bibinfo{author}{Du, M.}, \bibinfo{author}{Li, F.}, \bibinfo{author}{Zheng,
+  G.}, \bibinfo{author}{Srikumar, V.}, \bibinfo{year}{2017}.
+\newblock \bibinfo{title}{{{DeepLog}}: {{Anomaly Detection}} and {{Diagnosis}}
+  from {{System Logs}} through {{Deep Learning}}}, in:
+  \bibinfo{booktitle}{Proceedings of the 2017 {{ACM SIGSAC Conference}} on
+  {{Computer}} and {{Communications Security}}},
+  \bibinfo{publisher}{Association for Computing Machinery}. pp.
+  \bibinfo{pages}{1285--1298}.
+%Type = Inproceedings
+\bibitem[{Gao et~al.(2018a)Gao, Xiao, Li, Li, Jee, Wu, Kim, Kulkarni and
+  Mittal}]{Gao2018a}
+\bibinfo{author}{Gao, P.}, \bibinfo{author}{Xiao, X.}, \bibinfo{author}{Li,
+  D.}, \bibinfo{author}{Li, Z.}, \bibinfo{author}{Jee, K.},
+  \bibinfo{author}{Wu, Z.}, \bibinfo{author}{Kim, C.H.},
+  \bibinfo{author}{Kulkarni, S.R.}, \bibinfo{author}{Mittal, P.},
+  \bibinfo{year}{2018}a.
+\newblock \bibinfo{title}{{{SAQL}}: {{A Stream-based Query System}} for
+  {{Real-Time Abnormal System Behavior Detection}}}, in:
+  \bibinfo{booktitle}{27th {{USENIX Security Symposium}} ({{USENIX Security}}
+  18)}, pp. \bibinfo{pages}{639--656}.
+%Type = Inproceedings
+\bibitem[{Gao et~al.(2018b)Gao, Xiao, Li, Xu, Kulkarni and Mittal}]{Gao2018}
+\bibinfo{author}{Gao, P.}, \bibinfo{author}{Xiao, X.}, \bibinfo{author}{Li,
+  Z.}, \bibinfo{author}{Xu, F.}, \bibinfo{author}{Kulkarni, S.R.},
+  \bibinfo{author}{Mittal, P.}, \bibinfo{year}{2018}b.
+\newblock \bibinfo{title}{{{AIQL}}: {{Enabling Efficient Attack Investigation}}
+  from {{System Monitoring Data}}}, in: \bibinfo{booktitle}{2018 {{USENIX
+  Annual Technical Conference}} ({{USENIX ATC}} 18)}, pp.
+  \bibinfo{pages}{113--126}.
+%Type = Inproceedings
+\bibitem[{Hamilton et~al.(2017)Hamilton, Ying and
+  Leskovec}]{hamiltonInductiveRepresentationLearning2017}
+\bibinfo{author}{Hamilton, W.}, \bibinfo{author}{Ying, Z.},
+  \bibinfo{author}{Leskovec, J.}, \bibinfo{year}{2017}.
+\newblock \bibinfo{title}{Inductive representation learning on large graphs},
+  in: \bibinfo{booktitle}{Advances in Neural Information Processing Systems}.
+%Type = Inproceedings
+\bibitem[{Han et~al.(2020a)Han, Pasquier, Bates, Mickens and
+  Seltzer}]{han2020unicorn}
+\bibinfo{author}{Han, X.}, \bibinfo{author}{Pasquier, T.},
+  \bibinfo{author}{Bates, A.}, \bibinfo{author}{Mickens, J.},
+  \bibinfo{author}{Seltzer, M.}, \bibinfo{year}{2020}a.
+\newblock \bibinfo{title}{Unicorn: Runtime provenance-based detector for
+  advanced persistent threats}, in: \bibinfo{booktitle}{Proceedings of the 2020
+  Network and Distributed System Security Symposium},
+  \bibinfo{publisher}{Internet Society}.
+%Type = Misc
+\bibitem[{Han et~al.(2020b)Han, Pasquier, Bates, Mickens and Seltzer}]{wget}
+\bibinfo{author}{Han, X.}, \bibinfo{author}{Pasquier, T.},
+  \bibinfo{author}{Bates, A.}, \bibinfo{author}{Mickens, J.},
+  \bibinfo{author}{Seltzer, M.}, \bibinfo{year}{2020}b.
+\newblock \bibinfo{title}{The wget dataset}.
+\newblock \URLprefix
+  \url{https://dataverse.harvard.edu/dataverse/unicorn-wget}.
+%Type = Inproceedings
+\bibitem[{Hassan et~al.(2018)Hassan, Aguse, Aguse, Bates and
+  Moyer}]{Hassan2018}
+\bibinfo{author}{Hassan, W.U.}, \bibinfo{author}{Aguse, L.},
+  \bibinfo{author}{Aguse, N.}, \bibinfo{author}{Bates, A.},
+  \bibinfo{author}{Moyer, T.}, \bibinfo{year}{2018}.
+\newblock \bibinfo{title}{Towards {{Scalable Cluster Auditing}} through
+  {{Grammatical Inference}} over {{Provenance Graphs}}}, in:
+  \bibinfo{booktitle}{Proceedings 2018 {{Network}} and {{Distributed System
+  Security Symposium}} ({{NDSS}})}.
+%Type = Inproceedings
+\bibitem[{Hossain et~al.(2017)Hossain, Milajerdi, Wang, Eshete, Gjomemo, Sekar,
+  Stoller and Venkatakrishnan}]{Hossain2017}
+\bibinfo{author}{Hossain, M.N.}, \bibinfo{author}{Milajerdi, S.M.},
+  \bibinfo{author}{Wang, J.}, \bibinfo{author}{Eshete, B.},
+  \bibinfo{author}{Gjomemo, R.}, \bibinfo{author}{Sekar, R.},
+  \bibinfo{author}{Stoller, S.}, \bibinfo{author}{Venkatakrishnan, V.N.},
+  \bibinfo{year}{2017}.
+\newblock \bibinfo{title}{{{SLEUTH}}: {{Real-time Attack Scenario
+  Reconstruction}} from {{COTS Audit Data}}}, in: \bibinfo{booktitle}{26th
+  {{USENIX Security Symposium}} ({{USENIX Security}} 17)}, pp.
+  \bibinfo{pages}{487--504}.
+%Type = Inproceedings
+\bibitem[{Hossain et~al.(2020)Hossain, Sheikhi and Sekar}]{Hossain2020}
+\bibinfo{author}{Hossain, M.N.}, \bibinfo{author}{Sheikhi, S.},
+  \bibinfo{author}{Sekar, R.}, \bibinfo{year}{2020}.
+\newblock \bibinfo{title}{Combating {{Dependence Explosion}} in {{Forensic
+  Analysis Using Alternative Tag Propagation Semantics}}}, in:
+  \bibinfo{booktitle}{2020 {{IEEE Symposium}} on {{Security}} and {{Privacy}}
+  ({{SP}})}, pp. \bibinfo{pages}{1139--1155}.
+%Type = Inproceedings
+\bibitem[{Hou et~al.(2022)Hou, Liu, Cen, Dong, Yang, Wang and
+  Tang}]{houGraphMAESelfSupervisedMasked2022}
+\bibinfo{author}{Hou, Z.}, \bibinfo{author}{Liu, X.}, \bibinfo{author}{Cen,
+  Y.}, \bibinfo{author}{Dong, Y.}, \bibinfo{author}{Yang, H.},
+  \bibinfo{author}{Wang, C.}, \bibinfo{author}{Tang, J.}, \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{{{GraphMAE}}: {{Self-Supervised Masked Graph
+  Autoencoders}}}, in: \bibinfo{booktitle}{Proceedings of the 28th {{ACM SIGKDD
+  Conference}} on {{Knowledge Discovery}} and {{Data Mining}}},
+  \bibinfo{publisher}{Association for Computing Machinery}. pp.
+  \bibinfo{pages}{594--604}.
+%Type = Inproceedings
+\bibitem[{Inam et~al.(2023)Inam, Chen, Goyal, Liu, Mink, Michael, Gaur, Bates
+  and Hassan}]{Inam2023}
+\bibinfo{author}{Inam, M.A.}, \bibinfo{author}{Chen, Y.},
+  \bibinfo{author}{Goyal, A.}, \bibinfo{author}{Liu, J.},
+  \bibinfo{author}{Mink, J.}, \bibinfo{author}{Michael, N.},
+  \bibinfo{author}{Gaur, S.}, \bibinfo{author}{Bates, A.},
+  \bibinfo{author}{Hassan, W.U.}, \bibinfo{year}{2023}.
+\newblock \bibinfo{title}{{{SoK}}: {{History}} is a {{Vast Early Warning
+  System}}: {{Auditing}} the {{Provenance}} of {{System Intrusions}}}, in:
+  \bibinfo{booktitle}{2023 {{IEEE Symposium}} on {{Security}} and {{Privacy}}
+  ({{SP}})}, pp. \bibinfo{pages}{2620--2638}.
+%Type = Article
+\bibitem[{Jeffrey et~al.(2023)Jeffrey, Tan and Villar}]{Jeffrey2023}
+\bibinfo{author}{Jeffrey, N.}, \bibinfo{author}{Tan, Q.},
+  \bibinfo{author}{Villar, J.R.}, \bibinfo{year}{2023}.
+\newblock \bibinfo{title}{A {{Review}} of {{Anomaly Detection Strategies}} to
+  {{Detect Threats}} to {{Cyber-Physical Systems}}}.
+\newblock \bibinfo{journal}{Electronics} \bibinfo{volume}{12},
+  \bibinfo{pages}{3283}.
+%Type = Inproceedings
+\bibitem[{Jia et~al.(2024)Jia, Xiong, Nan, Zhang, Zhao and
+  Wen}]{jiaMAGICDetectingAdvanced2024}
+\bibinfo{author}{Jia, Z.}, \bibinfo{author}{Xiong, Y.}, \bibinfo{author}{Nan,
+  Y.}, \bibinfo{author}{Zhang, Y.}, \bibinfo{author}{Zhao, J.},
+  \bibinfo{author}{Wen, M.}, \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{{{MAGIC}}: {{Detecting Advanced Persistent Threats}}
+  via {{Masked Graph Representation Learning}}}, in: \bibinfo{booktitle}{33rd
+  {{USENIX Security Symposium}} ({{USENIX Security}} 24)}, pp.
+  \bibinfo{pages}{5197--5214}.
+%Type = Inproceedings
+\bibitem[{Lee et~al.(2013)Lee, Zhang and Xu}]{Lee2013}
+\bibinfo{author}{Lee, K.H.}, \bibinfo{author}{Zhang, X.}, \bibinfo{author}{Xu,
+  D.}, \bibinfo{year}{2013}.
+\newblock \bibinfo{title}{{{LogGC}}: Garbage collecting audit log}, in:
+  \bibinfo{booktitle}{Proceedings of the 2013 {{ACM SIGSAC}} Conference on
+  {{Computer}} \& Communications Security}, \bibinfo{publisher}{Association for
+  Computing Machinery}. pp. \bibinfo{pages}{1005--1016}.
+%Type = Article
+\bibitem[{Li et~al.(2021)Li, Chen, Yang, Chen and Ruan}]{Li2021a}
+\bibinfo{author}{Li, Z.}, \bibinfo{author}{Chen, Q.A.}, \bibinfo{author}{Yang,
+  R.}, \bibinfo{author}{Chen, Y.}, \bibinfo{author}{Ruan, W.},
+  \bibinfo{year}{2021}.
+\newblock \bibinfo{title}{Threat detection and investigation with system-level
+  provenance graphs: {{A}} survey}.
+\newblock \bibinfo{journal}{Computers \& Security} \bibinfo{volume}{106},
+  \bibinfo{pages}{102282}.
+%Type = Inproceedings
+\bibitem[{Liu et~al.(2019)Liu, Wen, Zhang, Jiang, Xing and Meng}]{Liu2019}
+\bibinfo{author}{Liu, F.}, \bibinfo{author}{Wen, Y.}, \bibinfo{author}{Zhang,
+  D.}, \bibinfo{author}{Jiang, X.}, \bibinfo{author}{Xing, X.},
+  \bibinfo{author}{Meng, D.}, \bibinfo{year}{2019}.
+\newblock \bibinfo{title}{Log2vec: {{A Heterogeneous Graph Embedding Based
+  Approach}} for {{Detecting Cyber Threats}} within {{Enterprise}}}, in:
+  \bibinfo{booktitle}{Proceedings of the 2019 {{ACM SIGSAC Conference}} on
+  {{Computer}} and {{Communications Security}}},
+  \bibinfo{publisher}{Association for Computing Machinery}. pp.
+  \bibinfo{pages}{1777--1794}.
+%Type = Inproceedings
+\bibitem[{Ma et~al.(2016)Ma, Zhang and Xu}]{Ma2016}
+\bibinfo{author}{Ma, S.}, \bibinfo{author}{Zhang, X.}, \bibinfo{author}{Xu,
+  D.}, \bibinfo{year}{2016}.
+\newblock \bibinfo{title}{{{ProTracer}}: Towards practical provenance tracing
+  by alternating between logging and tainting}, in: \bibinfo{booktitle}{23rd
+  {{Annual Network And Distributed System Security Symposium}} ({{NDSS}}
+  2016)}, \bibinfo{publisher}{Internet Soc}.
+%Type = Inproceedings
+\bibitem[{Manzoor et~al.(2016a)Manzoor, Milajerdi and
+  Akoglu}]{manzoorStreamSpot2016}
+\bibinfo{author}{Manzoor, E.}, \bibinfo{author}{Milajerdi, S.M.},
+  \bibinfo{author}{Akoglu, L.}, \bibinfo{year}{2016}a.
+\newblock \bibinfo{title}{Fast {{Memory-efficient Anomaly Detection}} in
+  {{Streaming Heterogeneous Graphs}}}, in: \bibinfo{booktitle}{Proceedings of
+  the 22nd {{ACM SIGKDD International Conference}} on {{Knowledge Discovery}}
+  and {{Data Mining}}}, \bibinfo{publisher}{Association for Computing
+  Machinery}. pp. \bibinfo{pages}{1035--1044}.
+%Type = Misc
+\bibitem[{Manzoor et~al.(2016b)Manzoor, Milajerdi and Akoglu}]{streamspot}
+\bibinfo{author}{Manzoor, E.}, \bibinfo{author}{Milajerdi, S.M.},
+  \bibinfo{author}{Akoglu, L.}, \bibinfo{year}{2016}b.
+\newblock \bibinfo{title}{The streamspot dataset}.
+\newblock \URLprefix \url{https://github.com/sbustreamspot/sbustreamspot-data}.
+%Type = Article
+\bibitem[{Navarro et~al.(2018)Navarro, Deruyver and Parrend}]{Navarro2018}
+\bibinfo{author}{Navarro, J.}, \bibinfo{author}{Deruyver, A.},
+  \bibinfo{author}{Parrend, P.}, \bibinfo{year}{2018}.
+\newblock \bibinfo{title}{A systematic survey on multi-step attack detection}.
+\newblock \bibinfo{journal}{Computers \& Security} \bibinfo{volume}{76},
+  \bibinfo{pages}{214--249}.
+%Type = Inproceedings
+\bibitem[{Pei et~al.(2016)Pei, Gu, Saltaformaggio, Ma, Wang, Zhang, Si, Zhang
+  and Xu}]{Pei2016}
+\bibinfo{author}{Pei, K.}, \bibinfo{author}{Gu, Z.},
+  \bibinfo{author}{Saltaformaggio, B.}, \bibinfo{author}{Ma, S.},
+  \bibinfo{author}{Wang, F.}, \bibinfo{author}{Zhang, Z.}, \bibinfo{author}{Si,
+  L.}, \bibinfo{author}{Zhang, X.}, \bibinfo{author}{Xu, D.},
+  \bibinfo{year}{2016}.
+\newblock \bibinfo{title}{{{HERCULE}}: Attack story reconstruction via
+  community discovery on correlated log graph}, in:
+  \bibinfo{booktitle}{Proceedings of the 32nd {{Annual Conference}} on
+  {{Computer Security Applications}}}, \bibinfo{publisher}{Association for
+  Computing Machinery}. pp. \bibinfo{pages}{583--595}.
+%Type = Misc
+\bibitem[{ranok(2020)}]{ranok_2020_DARPA_E3}
+\bibinfo{author}{ranok}, \bibinfo{year}{2020}.
+\newblock \bibinfo{title}{Transparent computing engagement 3 data release}.
+\newblock \URLprefix
+  \url{https://github.com/darpa-i2o/Transparent-Computing/tree/master}.
+%Type = Inproceedings
+\bibitem[{Shen et~al.(2018)Shen, Mariconti, Vervier and Stringhini}]{Shen2018}
+\bibinfo{author}{Shen, Y.}, \bibinfo{author}{Mariconti, E.},
+  \bibinfo{author}{Vervier, P.A.}, \bibinfo{author}{Stringhini, G.},
+  \bibinfo{year}{2018}.
+\newblock \bibinfo{title}{Tiresias: {{Predicting Security Events Through Deep
+  Learning}}}, in: \bibinfo{booktitle}{Proceedings of the 2018 {{ACM SIGSAC
+  Conference}} on {{Computer}} and {{Communications Security}}},
+  \bibinfo{publisher}{Association for Computing Machinery}. pp.
+  \bibinfo{pages}{592--605}.
+%Type = Inproceedings
+\bibitem[{Tang et~al.(2018)Tang, Li, Li, Zhang, Jee, Xiao, Wu, Rhee, Xu and
+  Li}]{Tang2018}
+\bibinfo{author}{Tang, Y.}, \bibinfo{author}{Li, D.}, \bibinfo{author}{Li, Z.},
+  \bibinfo{author}{Zhang, M.}, \bibinfo{author}{Jee, K.},
+  \bibinfo{author}{Xiao, X.}, \bibinfo{author}{Wu, Z.}, \bibinfo{author}{Rhee,
+  J.}, \bibinfo{author}{Xu, F.}, \bibinfo{author}{Li, Q.},
+  \bibinfo{year}{2018}.
+\newblock \bibinfo{title}{{{NodeMerge}}: {{Template Based Efficient Data
+  Reduction For Big-Data Causality Analysis}}}, in:
+  \bibinfo{booktitle}{Proceedings of the 2018 {{ACM SIGSAC Conference}} on
+  {{Computer}} and {{Communications Security}}},
+  \bibinfo{publisher}{Association for Computing Machinery}. pp.
+  \bibinfo{pages}{1324--1337}.
+%Type = Article
+\bibitem[{Wang et~al.(2020)Wang, Ul~Hassan, Li, Jee, Yu, Zou, Rhee, Chen,
+  Cheng, Gunter and Chen}]{Wang2020}
+\bibinfo{author}{Wang, Q.}, \bibinfo{author}{Ul~Hassan, W.},
+  \bibinfo{author}{Li, D.}, \bibinfo{author}{Jee, K.}, \bibinfo{author}{Yu,
+  X.}, \bibinfo{author}{Zou, K.}, \bibinfo{author}{Rhee, J.},
+  \bibinfo{author}{Chen, Z.}, \bibinfo{author}{Cheng, W.},
+  \bibinfo{author}{Gunter, C.A.}, \bibinfo{author}{Chen, H.},
+  \bibinfo{year}{2020}.
+\newblock \bibinfo{title}{You {{Are What You Do}}: 27th {{Annual Network}} and
+  {{Distributed System Security Symposium}}, {{NDSS}} 2020}.
+\newblock \bibinfo{journal}{27th Annual Network and Distributed System Security
+  Symposium, NDSS 2020} .
+%Type = Article
+\bibitem[{Wang et~al.(2025)Wang, Wang, Song, Chen and Zhang}]{Wang2025c}
+\bibinfo{author}{Wang, W.}, \bibinfo{author}{Wang, C.}, \bibinfo{author}{Song,
+  H.}, \bibinfo{author}{Chen, K.}, \bibinfo{author}{Zhang, S.},
+  \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{{{ProvGOutLiner}}: {{A}} lightweight anomaly
+  detection method based on process behavior features within provenance
+  graphs}.
+\newblock \bibinfo{journal}{Computers \& Security} \bibinfo{volume}{157},
+  \bibinfo{pages}{104589}.
+%Type = Inproceedings
+\bibitem[{Xu et~al.(2016)Xu, Wu, Li, Jee, Rhee, Xiao, Xu, Wang and
+  Jiang}]{Xu2016}
+\bibinfo{author}{Xu, Z.}, \bibinfo{author}{Wu, Z.}, \bibinfo{author}{Li, Z.},
+  \bibinfo{author}{Jee, K.}, \bibinfo{author}{Rhee, J.}, \bibinfo{author}{Xiao,
+  X.}, \bibinfo{author}{Xu, F.}, \bibinfo{author}{Wang, H.},
+  \bibinfo{author}{Jiang, G.}, \bibinfo{year}{2016}.
+\newblock \bibinfo{title}{High {{Fidelity Data Reduction}} for {{Big Data
+  Security Dependency Analyses}}}, in: \bibinfo{booktitle}{Proceedings of the
+  2016 {{ACM SIGSAC Conference}} on {{Computer}} and {{Communications
+  Security}}}, \bibinfo{publisher}{Association for Computing Machinery}. pp.
+  \bibinfo{pages}{504--516}.
+%Type = Inproceedings
+\bibitem[{Yu et~al.(2019)Yu, Li and Jiang}]{Yu2019}
+\bibinfo{author}{Yu, H.}, \bibinfo{author}{Li, A.}, \bibinfo{author}{Jiang,
+  R.}, \bibinfo{year}{2019}.
+\newblock \bibinfo{title}{Needle in a {{Haystack}}: {{Attack Detection}} from
+  {{Large-Scale System Audit}}}, in: \bibinfo{booktitle}{2019 {{IEEE}} 19th
+  {{International Conference}} on {{Communication Technology}} ({{ICCT}})}, pp.
+  \bibinfo{pages}{1418--1426}.
+%Type = Inproceedings
+\bibitem[{Zengy et~al.(2022)Zengy, Wang, Liu, Chen, Liang, Chua and
+  Chua}]{zeng2022}
+\bibinfo{author}{Zengy, J.}, \bibinfo{author}{Wang, X.}, \bibinfo{author}{Liu,
+  J.}, \bibinfo{author}{Chen, Y.}, \bibinfo{author}{Liang, Z.},
+  \bibinfo{author}{Chua, T.S.}, \bibinfo{author}{Chua, Z.L.},
+  \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{{{SHADEWATCHER}}: {{Recommendation-guided Cyber
+  Threat Analysis}} using {{System Audit Records}}}, in:
+  \bibinfo{booktitle}{2022 {{IEEE Symposium}} on {{Security}} and {{Privacy}}
+  ({{SP}})}, \bibinfo{publisher}{IEEE Computer Society}. pp.
+  \bibinfo{pages}{489--506}.
+%Type = Article
+\bibitem[{Zhang et~al.(2025)Zhang, Su, Li and Zheng}]{Zhang2025}
+\bibinfo{author}{Zhang, X.}, \bibinfo{author}{Su, H.}, \bibinfo{author}{Li,
+  L.}, \bibinfo{author}{Zheng, L.}, \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{Provenance {{Graph Modeling}} and {{Feature
+  Enhancement}} for {{Power System APT Detection}}}.
+\newblock \bibinfo{journal}{Electronics} \bibinfo{volume}{14},
+  \bibinfo{pages}{4241}.
+%Type = Article
+\bibitem[{Zipperle et~al.(2023)Zipperle, Gottwalt, Chang and
+  Dillon}]{zipperleProvenancebasedIntrusionDetection2023}
+\bibinfo{author}{Zipperle, M.}, \bibinfo{author}{Gottwalt, F.},
+  \bibinfo{author}{Chang, E.}, \bibinfo{author}{Dillon, T.},
+  \bibinfo{year}{2023}.
+\newblock \bibinfo{title}{Provenance-based {{Intrusion Detection Systems}}: {{A
+  Survey}}}.
+\newblock \bibinfo{journal}{ACM Computing Surveys} \bibinfo{volume}{55},
+  \bibinfo{pages}{1--36}.
+
+\end{thebibliography}

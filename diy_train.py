@@ -40,7 +40,7 @@ def main(main_args):
         if not hasattr(main_args, 'num_hidden') or main_args.num_hidden is None:
             main_args.num_hidden = 256
         if not hasattr(main_args, 'max_epoch') or main_args.max_epoch is None:
-            main_args.max_epoch = 2
+            main_args.max_epoch = 5
         if not hasattr(main_args, 'num_layers') or main_args.num_layers is None:
             main_args.num_layers = 4
         if not hasattr(main_args, 'graphsage_rep_mode') or main_args.graphsage_rep_mode is None:

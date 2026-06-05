@@ -1,0 +1,54 @@
+This is BibTeX, Version 0.99e
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: NIMBLE_blinded_compact.aux
+Reallocating 'name_of_file' (item size: 1) to 17 items.
+The style file: cas-model2-names.bst
+Reallocating 'name_of_file' (item size: 1) to 9 items.
+Database file #1: cas-refs.bib
+Reallocating 'singl_function' (item size: 4) to 100 items.
+Warning--empty pages in hamiltonInductiveRepresentationLearning2017
+Warning--empty pages in han2020unicorn
+Warning--empty pages in Hassan2018
+Warning--empty pages in Ma2016
+You've used 34 entries,
+            2990 wiz_defined-function locations,
+            957 strings with 15452 characters,
+and the built_in function-call counts, 29577 in all, are:
+= -- 2215
+> -- 1500
+< -- 21
++ -- 584
+- -- 537
+* -- 3341
+:= -- 4173
+add.period$ -- 79
+call.type$ -- 34
+change.case$ -- 349
+chr.to.int$ -- 31
+cite$ -- 38
+duplicate$ -- 2082
+empty$ -- 1942
+format.name$ -- 635
+if$ -- 5631
+int.to.chr$ -- 4
+int.to.str$ -- 1
+missing$ -- 415
+newline$ -- 162
+num.names$ -- 136
+pop$ -- 800
+preamble$ -- 1
+purify$ -- 315
+quote$ -- 0
+skip$ -- 739
+stack$ -- 0
+substring$ -- 1172
+swap$ -- 1670
+text.length$ -- 19
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 306
+warning$ -- 4
+while$ -- 169
+width$ -- 0
+write$ -- 472
+(There were 4 warnings)

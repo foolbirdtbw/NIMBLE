@@ -1,0 +1,10 @@
+\begin{tabular}{llllllllllll}
+\toprule
+Dataset & Representation & Corruption & Encoder & Auxiliary objective & Pooling & Detector & AUC & Precision & Recall & F1 & FPR \\
+\midrule
+streamspot & MAGIC-style masked GAE & mask token & GCNII & attribute + edge reconstruction & global & iforest & 97.90 $\pm$ nan & 95.24 $\pm$ nan & 100.00 $\pm$ nan & 97.56 $\pm$ nan & 5.00 $\pm$ nan \\
+streamspot & MAGIC-style masked GAE & mask token & GCNII & attribute + edge reconstruction & global & knn & 99.95 $\pm$ nan & 99.01 $\pm$ nan & 100.00 $\pm$ nan & 99.50 $\pm$ nan & 1.00 $\pm$ nan \\
+streamspot & NIMBLE & Gaussian feature corruption & GraphSAGE & attribute denoising + weighted edge reconstruction & global & iforest & 98.80 $\pm$ nan & 95.24 $\pm$ nan & 100.00 $\pm$ nan & 97.56 $\pm$ nan & 5.00 $\pm$ nan \\
+streamspot & NIMBLE & Gaussian feature corruption & GraphSAGE & attribute denoising + weighted edge reconstruction & global & knn & 99.96 $\pm$ nan & 99.01 $\pm$ nan & 100.00 $\pm$ nan & 99.50 $\pm$ nan & 1.00 $\pm$ nan \\
+\bottomrule
+\end{tabular}

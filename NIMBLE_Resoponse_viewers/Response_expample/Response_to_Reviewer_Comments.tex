@@ -1,0 +1,276 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{parskip}
+
+\definecolor{revgreen}{RGB}{0,120,0}
+
+\newcommand{\comment}[2]{%
+  \vspace{8pt}
+  \noindent\textbf{#1 Comments:} \textit{#2}\par
+}
+\newcommand{\response}{\noindent\textbf{Response:} }
+\newcommand{\revtitle}[1]{\vspace{4pt}\noindent\textbf{\textcolor{revgreen}{#1}}\par}
+\newenvironment{revision}{\begingroup\color{revgreen}\small}{\par\endgroup}
+\newcommand{\divider}{\vspace{6pt}\noindent\rule{\linewidth}{0.4pt}\vspace{6pt}}
+
+\title{\textbf{Response to Reviewer Comments}\\[4pt]
+\large CGCLGAT-APT: A Network-Oriented Provenance-Graph Framework for APT Detection via Contrastive Self-Supervised Learning}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent Dear Editors and Reviewers:
+
+Thank you for your letter and for the reviewers' constructive comments concerning our manuscript entitled ``CGCLGAT-APT: A Network-Oriented Provenance-Graph Framework for APT Detection via Contrastive Self-Supervised Learning''. These comments are valuable and helpful for improving the clarity, rigor, and reproducibility of our work. We have studied the comments carefully and revised the manuscript accordingly.
+
+The main corrections in the paper and the responses to the reviewers' comments are as follows. The reviewer comments are quoted first, our responses are in black, and the manuscript revisions are shown in green.
+
+\divider
+
+\section*{Response to Reviewer 1}
+
+\comment{1.}{The paper is mathematically dense, particularly in Sections 4.1--4.5. Adding more intuitive explanations or a small running example would help readers better understand the methodology. Some repetition exists between the Introduction, Method Overview, and Design sections and could be streamlined for improved readability. Additionally, certain figures (e.g., Fig. 6) are visually crowded and would benefit from clearer formatting and captions.}
+
+\response Thank you for this constructive suggestion. We revised Sections 3 and 4 to make the technical flow easier to follow. Specifically, we added plain-language explanations before the main wavelet and contrastive-learning equations, rewrote the APT provenance-graph example as a running example, removed repeated descriptions across the Introduction, Method Overview, and Design sections, and rewrote crowded figure captions to be self-contained. The crowded ablation/configuration figure mentioned by the reviewer has been reformatted as one figure with three clearer subfigures (a)--(c) and a detailed caption.
+
+\revtitle{Revision in manuscript: Section 4.1.2, intuitive explanation before the wavelet equations}
+\begin{revision}
+Wavelet transform decomposes node features into low-frequency (global trends) and high-frequency (local details) subband coefficients, capturing multi-scale behavioral patterns. \textit{Intuitively, this separates persistent system behaviors (e.g., long-running data exfiltration) from transient fluctuations (e.g., routine system calls), enabling the model to focus on behaviorally meaningful patterns.}
+
+\textit{The soft-thresholding step acts as an adaptive noise filter: coefficients with small magnitude (arising from routine, non-informative system activity) are suppressed, while salient structural patterns indicative of attack behavior are preserved.} An adaptive threshold is computed based on the decomposed coefficients, and soft-thresholding is applied.
+\end{revision}
+
+\revtitle{Revision in manuscript: Fig. 2 caption, running APT example}
+\begin{revision}
+An APT attack provenance graph from the DARPA E3 dataset. The attacker exploits a Firefox backdoor vulnerability (v54.0.1) via a malicious ad server (146.153.68.151), injects the Drakon binary, and establishes a reverse shell to the C2 server (161.116.88.72). Red nodes highlight attack-critical entities; grey nodes represent benign background activity. This example illustrates the multi-stage, cross-entity nature of APT campaigns that motivates provenance-based detection.
+\end{revision}
+
+\revtitle{Revision in manuscript: Fig. 6 caption, clearer ablation figure description}
+\begin{revision}
+Ablation and configuration study. (a) Impact of wavelet families (Haar, db4, sym5, coif3), decomposition levels (1--3), threshold methods (soft/hard), and threshold values (0.1--0.4) on F1, Precision, and AUC for the THEIA dataset (120 configurations total). Haar with soft thresholding at level 1 and threshold 0.2 consistently achieves the best results. (b) Comparison of CGCLGAT-APT's contrastive mechanism against MAGIC's feature reconstruction, showing competitive or superior accuracy across Wget, Trace, and THEIA. (c) Performance comparison between GAT and GraphSAGE, confirming that the attention mechanism provides better accuracy.
+\end{revision}
+
+\comment{2.}{While the combination of wavelet-enhanced GAT and a parameter-free contrastive predictor is interesting, the novelty relative to closely related methods such as SGCL and MAGIC should be more clearly articulated. A concise comparison table highlighting key differences would strengthen the contribution.}
+
+\response We agree. To make the contribution clearer, we added a systematic comparison table in the Related Work section. The revised manuscript now explicitly distinguishes CGCLGAT-APT from MAGIC and SGCL in terms of learning paradigm, encoder design, multi-scale feature extraction, noise handling, negative-sample requirement, and target domain. This makes clear that CGCLGAT-APT is not simply a combination of existing components: it uses a wavelet-enhanced GAT for provenance-graph denoising and a covariance-based parameter-free predictor for network-oriented APT detection.
+
+\revtitle{Revision in manuscript: new comparison table in Section 2.2}
+\begin{revision}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}p{2.4cm}XXX@{}}
+\toprule
+\textbf{Aspect} & \textbf{MAGIC} & \textbf{SGCL} & \textbf{CGCLGAT-APT (Ours)} \\
+\midrule
+Learning paradigm & Masked autoencoder & Contrastive SSL with non-parametric predictor & Contrastive SSL with covariance-based predictor \\
+Encoder & Standard multi-layer GAT & GCN/GIN & Wavelet-enhanced GAT with adaptive denoising \\
+Multi-scale features & No & No & Yes (wavelet decomposition) \\
+Noise handling & None & None & Adaptive wavelet soft-thresholding removes audit-log noise \\
+Negative samples & Not needed & Not needed & Not needed \\
+Target domain & General APT on provenance graphs & General graph SSL & Network-oriented provenance-graph APT detection \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\end{revision}
+
+\comment{3.}{Important design choices (e.g., wavelet thresholds, augmentation probabilities) are empirically motivated but lack sensitivity or robustness analysis. The computational complexity and numerical stability of the covariance-based predictor, especially for large-scale graphs, should also be discussed.}
+
+\response Thank you for pointing this out. We added two revisions. First, besides the existing wavelet-configuration study, we added an augmentation sensitivity experiment on Wget by varying the feature perturbation probability $p_f$ and edge perturbation probability $p_e$ from 0.0 to 0.5. Second, we added a computational-complexity and numerical-stability paragraph for the covariance-based predictor. The predictor cost is $O(ND^2)$, where $D$ is the hidden dimension, and is negligible compared with the GAT forward pass $O(|E|D)$ for large provenance graphs. We also explain why row-wise $\ell_2$ normalization prevents numerical overflow.
+
+\revtitle{Revision in manuscript: Section 4.4, computational complexity and numerical stability}
+\begin{revision}
+The covariance-based predictor involves: (i) mean subtraction $O(ND)$, (ii) row-wise $\ell_2$ normalization $O(ND)$, (iii) covariance matrix computation $O(ND^2)$, and (iv) projection $O(ND^2)$, where $N$ is the number of nodes and $D$ is the hidden dimension. Since $D \ll N$ in provenance graphs (e.g., $D=64$ vs. $N>10^5$), the predictor cost is dominated by $O(ND^2)$, which is negligible compared to the GAT forward pass $O(|E|D)$. The row-wise $\ell_2$ normalization bounds all entries in $[-1,1]$, limiting the eigenvalues of the covariance matrix and preventing numerical overflow. In practice, we observe zero NaN/Inf incidents across all 5 datasets $\times$ 5 seeds = 25 training runs.
+\end{revision}
+
+\revtitle{Revision in manuscript: augmentation sensitivity analysis on Wget}
+\begin{revision}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{fig/aug_sensitivity.pdf}
+\end{center}
+AUC (\%) on Wget when sweeping $p_f$ (blue) and $p_e$ (red) over $[0,0.5]$, with the other parameter fixed at $0.2$; each point is averaged over 5 random splits (multi-split protocol, consistent with the multi-seed evaluation table, not the single-best-split benchmark table). The absolute AUC values therefore lie around 87--90\%, consistent with the multi-seed Wget mean of $86.36\%$, rather than the single-best-split value of $97.12\%$. AUC stays within a 4.3\% absolute spread across the full window, indicating that the model is robust to augmentation strength. We retain $p_f=p_e=0.2$ because it was the value used in our original training pipeline; changing it post-hoc on the same dataset would constitute data snooping.
+\end{revision}
+
+\comment{4.}{Although the experimental results are strong, near-perfect performance on several datasets raises concerns about potential dataset bias or overfitting. Additional discussion on dataset difficulty and fair baseline comparisons would improve credibility. Including statistical significance in ablation results would further strengthen the evaluation.}
+
+\response We have revised the evaluation to make the reported performance more credible and transparent. We now clearly distinguish the single-run benchmark table from the multi-seed statistical evaluation. For StreamSpot and Wget, experiments are repeated with five seeds and ten random splits per seed, yielding 50 data points per metric. We report mean $\pm$ standard deviation and 95\% confidence intervals. We also added a dataset-difficulty discussion explaining why StreamSpot is relatively easy, why Wget is more variable, and why Trace is more difficult for fixed-FPR entity-level detection.
+
+\revtitle{Revision in manuscript: multi-seed statistical evaluation}
+\begin{revision}
+To address concerns about single-run reporting, we repeat all batch-level experiments with five random seeds (0, 1, 2, 42, 2024). For each seed, the train/test split is randomized 10 times, yielding 50 data points per metric per dataset. We also compute 95\% confidence intervals using $\bar{x}\pm1.96\sigma/\sqrt{50}$ for the main metrics. On StreamSpot, the 95\% CIs are AUC [97.92, 98.30], AUC-PR [98.65, 98.85], and F1 [97.45, 97.53]. On Wget, the 95\% CIs are AUC [85.36, 87.36], AUC-PR [87.09, 88.99], and F1 [81.03, 82.97].
+
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Dataset} & \textbf{AUC} & \textbf{AUC-PR} & \textbf{F1} & \textbf{Prec / Rec} \\
+\midrule
+StreamSpot & 98.11$\pm$0.70 & 98.75$\pm$0.35 & 97.49$\pm$0.16 & 99.88$\pm$0.39 / 95.22$\pm$0.46 \\
+Wget & 86.36$\pm$3.62 & 88.04$\pm$3.43 & 82.00$\pm$3.49 & 80.91$\pm$8.11 / 84.88$\pm$9.48 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{revision}
+
+\revtitle{Revision in manuscript: dataset difficulty discussion}
+\begin{revision}
+StreamSpot: Near-perfect results are consistent with prior work; MAGIC, ThreaTrace, and Unicorn all achieve $>$97\% AUC. The attack scenarios generate structurally distinct graph patterns well-separated from the benign class.
+
+Wget: A more challenging dataset where covert attacks mimic benign web browsing. The lower and more variable performance (AUC $\approx$86--90\%, F1 $\approx$82\%) reflects appropriate degradation with increasing task difficulty.
+
+DARPA E3 Trace: Trace is the most challenging entity-level dataset because its large training set induces distance concentration in KNN scoring and its attack footprint is more diffuse. We adopt cosine KNN ($k=50$) with $\ell_2$-normalized embeddings, which improves AUC to 98.58\% and Best-F1 to 93.94\%.
+\end{revision}
+
+\comment{5.}{Reproducibility can be improved by providing clearer details on preprocessing and ensuring timely public release of code and configurations. The discussion section could also be expanded to cover failure cases, scalability limits, and interpretability, possibly with a small qualitative example.}
+
+\response We have expanded both the experimental setup and the discussion. The revised manuscript now gives the software environment, hardware environment, hyperparameters, random seeds, and dataset splitting strategy. An implementation is hosted at \url{https://github.com/averyncut-ship-it/CGCLGAT-APT}. Finally, the Discussion section now explicitly covers failure cases, streaming limitations, cross-host deployment considerations, and interpretability directions.
+
+\revtitle{Revision in manuscript: experimental setup and code availability}
+\begin{revision}
+All experiments were conducted on a 13th Generation Intel\textregistered{} Core\texttrademark{} i9-13900HX processor running Ubuntu 22.04, paired with an NVIDIA GeForce RTX 3080 GPU (10GB VRAM) and 32GB RAM. The software environment used Python 3.12, CUDA 12.1, PyTorch 2.2.1, DGL-CUDA 2.1.0, and NetworkX 3.1. The learning rate was 0.001, weight decay was 0.0005, feature dropout was 0.1, attention dropout was 0.0, and the graph augmentation probabilities were $p_f=p_e=0.2$.
+
+\end{revision}
+
+\revtitle{Revision in manuscript: Discussion and Limitations}
+\begin{revision}
+CGCLGAT-APT is most vulnerable to extremely covert behaviors that closely mimic normality. Batch-oriented training and threshold selection may introduce latency in high-speed networks unless adapted to online updates. On large graphs, entity-level KNN scoring can be sensitive to distance concentration; adaptive KNN calibration or complementary node-level contrastive objectives may further improve robustness. For interpretability, future work will investigate counterfactual subgraphs, attention heatmaps, and rule extraction to assist incident response.
+\end{revision}
+
+\divider
+
+\section*{Response to Reviewer 2}
+
+\comment{1.}{Extremely High Reported Performance. The reported results (e.g., near-perfect precision/recall/F1 and very low FPR on multiple datasets) are unusually high for benign-only training in large-scale provenance graphs. Please clarify: Were experiments repeated multiple times with different random seeds? What is the variance or standard deviation across runs? Are the reported results single-run outcomes? I strongly recommend reporting mean $\pm$ standard deviation, confidence intervals, and statistical significance tests against baselines. This will significantly strengthen credibility.}
+
+\response We agree with the reviewer. The revised manuscript now explicitly separates single-run benchmark results from multi-seed statistical results. For StreamSpot and Wget, we repeated experiments with 5 random seeds and 10 random splits per seed, producing 50 data points per metric. We report mean $\pm$ standard deviation and 95\% confidence intervals. Since several published baselines provide only single-run values without per-seed outputs, paired significance tests against those baselines are not statistically valid; therefore, we emphasize confidence intervals, threshold-free AUC/AUC-PR, and fair threshold protocols. This revision makes the uncertainty of the results transparent.
+
+\revtitle{Revision in manuscript: multi-seed table and confidence intervals}
+\begin{revision}
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Dataset} & \textbf{AUC} & \textbf{AUC-PR} & \textbf{F1} & \textbf{Prec / Rec} \\
+\midrule
+StreamSpot & 98.11$\pm$0.70 & 98.75$\pm$0.35 & 97.49$\pm$0.16 & 99.88$\pm$0.39 / 95.22$\pm$0.46 \\
+Wget & 86.36$\pm$3.62 & 88.04$\pm$3.43 & 82.00$\pm$3.49 & 80.91$\pm$8.11 / 84.88$\pm$9.48 \\
+\bottomrule
+\end{tabular}
+\end{center}
+On StreamSpot, the 95\% CIs are AUC [97.92, 98.30], AUC-PR [98.65, 98.85], and F1 [97.45, 97.53]. On Wget, the 95\% CIs are AUC [85.36, 87.36], AUC-PR [87.09, 88.99], and F1 [81.03, 82.97].
+\end{revision}
+
+\comment{2.}{Threshold Selection Bias (Fixed-Recall Policy). The decision threshold is selected using a fixed high recall target. This effectively enforces near-perfect recall by design and may inflate F1 and precision. Please clarify: Were baselines evaluated under identical threshold-selection protocols? How does performance change under Fixed-FPR evaluation? Equal-threshold evaluation? Threshold-free metrics (AUC-PR emphasis)? A fairness discussion is required.}
+
+\response Thank you for this important point. We added threshold-free AUC-PR, Best-F1, and Fixed-FPR evaluation. The revised manuscript now reports performance at FPR budgets of 0.1\%, 0.5\%, 1\%, and 5\% for the entity-level datasets. We also added a fairness discussion explaining that the fixed-recall protocol is meaningful for security-critical deployment, but threshold-free AUC and AUC-PR provide fairer cross-method comparisons. For equal-threshold evaluation, we report Best-F1 in the entity-level comprehensive table.
+
+\revtitle{Revision in manuscript: entity-level comprehensive metrics}
+\begin{revision}
+\begin{center}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Dataset} & \textbf{AUC} & \textbf{AUC-PR} & \textbf{Best-F1} & \textbf{Fixed-Recall F1} & \textbf{FPR} \\
+\midrule
+THEIA & 99.89 & 97.36 & 99.18 & 98.99 & 0.16\% \\
+Trace & 98.58 & 88.45 & 93.94 & 93.94 & 1.42\% \\
+CADETS & 99.80 & 94.79 & 97.37 & 97.37 & 0.19\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{revision}
+
+\revtitle{Revision in manuscript: Fixed-FPR evaluation}
+\begin{revision}
+\begin{center}
+\includegraphics[width=0.95\linewidth]{fig/fixed_fpr.pdf}
+\end{center}
+Recall, Precision, and F1 (\%) at fixed FPR budgets (0.1\%, 0.5\%, 1\%, 5\%) on the three entity-level datasets. THEIA and CADETS reach near-100\% recall by FPR\,$=$\,0.5\%; Trace exhibits a sharp transition between 1\% and 5\% FPR, reflecting tighter overlap between malicious and benign score distributions.
+\end{revision}
+
+\revtitle{Revision in manuscript: threshold fairness discussion}
+\begin{revision}
+The fixed-recall protocol deliberately prioritizes detection completeness at the cost of higher false positives. This is a valid deployment choice for security-critical systems where missed attacks are unacceptable, but it inflates F1 relative to the Best-F1 operating point. The threshold-free AUC and AUC-PR metrics provide the fairest model comparison.
+\end{revision}
+
+\comment{3.}{Limited Comparison with Recent Methods. Although several baselines are included, comparison is limited relative to recent self-supervised graph anomaly detection methods, transformer-based log models, and streaming/online anomaly detection methods. Please justify why more recent strong baselines are not included.}
+
+\response We have expanded Table~5 and Section~5.5 to add three recent strong baselines on DARPA E3 (THEIA and CADETS): SIGL~\cite{han2021sigl}, FLASH~\cite{rehman2024flash}, and ORTHRUS~\cite{jiang2025orthrus}. Their precision/recall/F1/FPR are taken directly from Table~4 of the ORTHRUS paper, which evaluates all three under a strict per-node protocol on the raw DARPA graphs. We mark these rows with a dagger and explicitly note in the caption that the per-node protocol differs from the entity-level protocol used by MAGIC and our work, so absolute numbers are not directly comparable. We include them so that recent state-of-the-art systems are visible to readers. \emph{If the reviewer would like a head-to-head experiment against any specific method under a unified protocol, we will be very happy to run it during the next revision round.}
+
+\revtitle{Revision in manuscript: baseline selection and recent-method discussion}
+\begin{revision}
+Table~5 now contains three additional recent baselines---SIGL, FLASH, and ORTHRUS-full---on DARPA E3 THEIA and CADETS, using the numbers reported by the ORTHRUS paper (USENIX Security~25). A footnote in the table caption clarifies that those three methods are evaluated under a strict per-node ground-truth protocol whereas our results follow the entity-level protocol of MAGIC; cross-protocol numbers are included for completeness only. We have explicitly stated in Section~5.5 that we are willing to perform additional head-to-head comparisons against any specific method requested by the reviewer.
+\end{revision}
+
+\comment{4.}{Scalability and Deployment Claims. The paper claims deployment-readiness, yet no memory consumption analysis is provided, no runtime complexity breakdown per node/edge, no streaming performance evaluation, and no cross-host aggregation experiment. Please provide empirical scalability benchmarks, memory vs. graph size analysis, and discussion of real-time constraints.}
+
+\response We agree and have revised both the claims and the evidence. First, we softened ``deployment-ready'' to ``deployment-oriented design'' in the abstract and conclusion. Second, we added an empirical scalability table reporting parameter count, number of nodes/edges, peak GPU memory, inference latency, and normalized runtime per node and per edge. Third, streaming and cross-host aggregation are now discussed as future work and operational considerations rather than fully completed evaluations.
+
+\revtitle{Revision in manuscript: softened deployment wording in the abstract}
+\begin{revision}
+These results indicate that CGCLGAT-APT is effective and provides a deployment-oriented design for large-scale network security monitoring.
+\end{revision}
+
+\revtitle{Revision in manuscript: scalability benchmark}
+\begin{revision}
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Dataset} & \textbf{\#Params} & \textbf{Nodes} & \textbf{Edges} & \textbf{GPU Mem (MB)} & \textbf{Infer (ms)} & \textbf{$\mu$s/node} & \textbf{$\mu$s/edge} \\
+\midrule
+StreamSpot & 423{,}948 & 5{,}044{,}482 & 7{,}629{,}236 & 88 & 123 & 14.6 & 9.6 \\
+Wget & 407{,}564 & 5{,}521{,}811 & 14{,}402{,}668 & 1{,}194 & 493 & 13.4 & 5.1 \\
+THEIA & 30{,}921 & 1{,}623{,}966 & 2{,}874{,}821 & 1{,}093 & 1{,}382 & 4.3 & 2.4 \\
+Trace & 23{,}694 & 5{,}893{,}206 & 7{,}300{,}853 & 1{,}767 & 2{,}231 & 3.4 & 2.7 \\
+CADETS & 23{,}497 & 1{,}627{,}035 & 3{,}303{,}264 & 1{,}112 & 1{,}063 & 3.3 & 1.6 \\
+\bottomrule
+\end{tabular}}
+\end{center}
+The parameter count remains below 425K for all datasets, peak GPU memory stays within 1.8 GB, and per-node inference cost ranges from 3.3 to 14.6 $\mu$s, indicating approximately linear scaling with graph size.
+\end{revision}
+
+\comment{5.}{Improve clarity in some figure captions.}
+
+\response We rewrote the captions to be self-contained. Each caption now states what the figure shows, the dataset or metric involved, and the key observation. Examples include Fig. 2, Fig. 5, Fig. 6, and the ablation figures.
+
+\revtitle{Revision in manuscript: ROC-curve caption}
+\begin{revision}
+ROC curves of CGCLGAT-APT on two batch-level datasets. (a) On Wget, which contains covert attacks mimicking benign web browsing, the model achieves AUC=97.12\%. (b) On StreamSpot, the model achieves a perfect AUC of 100\%, reflecting the clearer structural separation between attack and benign graph patterns.
+\end{revision}
+
+\comment{6.}{Reduce minor repetition in the Related Work section.}
+
+\response We condensed the Related Work section by removing repeated descriptions that appeared in both the Introduction and Method Overview. The revised Related Work now focuses on three dimensions: rule-based provenance detection, learning-based provenance detection, and graph contrastive self-supervised learning.
+
+\revtitle{Revision in manuscript: shortened Related Work transition}
+\begin{revision}
+CGCLGAT-APT is a provenance graph-based contrastive self-supervised learning method specifically designed for APT detection, enhancing the contrastive learning framework by integrating an improved GAT with wavelet transform and adaptive denoising. In each training iteration, CGCLGAT-APT computes the contrastive loss by comparing the embeddings of the current iteration with the target graph embeddings from the previous iteration, continuously optimizing its understanding of normal system behavior without relying on negative samples, manual labels, or attack-specific rules.
+\end{revision}
+
+\comment{7.}{Slight language polishing would improve readability.}
+
+\response We carefully proofread the manuscript and improved long sentences, inconsistent terminology, figure captions, and notation. We also replaced informal or ambiguous wording with more precise technical descriptions.
+
+\revtitle{Revision in manuscript: representative polished paragraph from the method overview}
+\begin{revision}
+The design of CGCLGAT-APT is depicted in Fig. 3. CGCLGAT-APT comprises five key components: a wavelet-enhanced GAT encoder, simple graph augmentations, iterative contrastive alignment, an efficient covariance-based objective, and deployment-aware KNN outlier detection. Compact embeddings can be aggregated centrally across hosts; KNN-based outlier scoring produces decisions with low operational overhead.
+\end{revision}
+
+\divider
+
+We sincerely thank the reviewers again for their careful reading and constructive suggestions. We believe these revisions have substantially improved the manuscript's clarity, statistical rigor, reproducibility, and practical relevance.
+
+\end{document}

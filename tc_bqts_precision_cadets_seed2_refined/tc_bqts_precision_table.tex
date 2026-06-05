@@ -1,0 +1,34 @@
+\begin{tabular}{llllllll}
+\toprule
+Dataset & Threshold & iForest & AUC & Precision & Recall & F1 & FPR \\
+\midrule
+cadets & label-tuned upper bound & 1000, max_samples=1.0 & 96.60 $\pm$ 0.13 & 52.38 $\pm$ 0.92 & 99.76 $\pm$ 0.00 & 68.69 $\pm$ 0.79 & 3.38 $\pm$ 0.13 \\
+cadets & label-tuned upper bound & 1000, max_samples=0.5 & 96.45 $\pm$ 0.17 & 51.24 $\pm$ 1.19 & 99.76 $\pm$ 0.00 & 67.69 $\pm$ 1.04 & 3.55 $\pm$ 0.17 \\
+cadets & label-tuned upper bound & 500, max_samples=1.0 & 96.43 $\pm$ 0.19 & 51.14 $\pm$ 1.31 & 99.76 $\pm$ 0.00 & 67.61 $\pm$ 1.15 & 3.56 $\pm$ 0.19 \\
+cadets & label-tuned upper bound & 500, max_samples=0.5 & 96.40 $\pm$ 0.20 & 50.94 $\pm$ 1.39 & 99.76 $\pm$ 0.00 & 67.43 $\pm$ 1.22 & 3.59 $\pm$ 0.20 \\
+cadets & benign-q0.9925 & 1000, max_samples=1.0 & 96.60 $\pm$ 0.13 & 50.58 $\pm$ 0.33 & 99.76 $\pm$ 0.00 & 67.12 $\pm$ 0.29 & 3.64 $\pm$ 0.05 \\
+cadets & benign-q0.99 & 1000, max_samples=0.5 & 96.45 $\pm$ 0.17 & 47.88 $\pm$ 0.53 & 99.77 $\pm$ 0.00 & 64.71 $\pm$ 0.49 & 4.05 $\pm$ 0.09 \\
+cadets & benign-q0.99 & 500, max_samples=0.5 & 96.40 $\pm$ 0.20 & 47.73 $\pm$ 0.50 & 99.77 $\pm$ 0.00 & 64.57 $\pm$ 0.46 & 4.08 $\pm$ 0.08 \\
+cadets & benign-q0.99 & 500, max_samples=1.0 & 96.43 $\pm$ 0.19 & 46.08 $\pm$ 0.59 & 99.78 $\pm$ 0.01 & 63.04 $\pm$ 0.55 & 4.36 $\pm$ 0.10 \\
+cadets & benign-q0.99 & 1000, max_samples=1.0 & 96.60 $\pm$ 0.13 & 46.07 $\pm$ 0.33 & 99.77 $\pm$ 0.01 & 63.04 $\pm$ 0.30 & 4.36 $\pm$ 0.06 \\
+cadets & benign-q0.9875 & 1000, max_samples=0.5 & 96.45 $\pm$ 0.17 & 45.18 $\pm$ 0.67 & 99.78 $\pm$ 0.01 & 62.19 $\pm$ 0.63 & 4.52 $\pm$ 0.12 \\
+cadets & benign-q0.9875 & 500, max_samples=0.5 & 96.40 $\pm$ 0.20 & 45.13 $\pm$ 0.52 & 99.78 $\pm$ 0.01 & 62.15 $\pm$ 0.49 & 4.53 $\pm$ 0.09 \\
+cadets & benign-q0.985 & 1000, max_samples=0.5 & 96.45 $\pm$ 0.17 & 43.09 $\pm$ 0.53 & 99.80 $\pm$ 0.01 & 60.19 $\pm$ 0.52 & 4.92 $\pm$ 0.11 \\
+cadets & benign-q0.985 & 500, max_samples=0.5 & 96.40 $\pm$ 0.20 & 42.96 $\pm$ 0.73 & 99.79 $\pm$ 0.01 & 60.06 $\pm$ 0.72 & 4.95 $\pm$ 0.15 \\
+cadets & benign-q0.9875 & 500, max_samples=1.0 & 96.43 $\pm$ 0.19 & 42.96 $\pm$ 1.69 & 99.80 $\pm$ 0.01 & 60.05 $\pm$ 1.65 & 4.95 $\pm$ 0.34 \\
+cadets & benign-q0.9875 & 1000, max_samples=1.0 & 96.60 $\pm$ 0.13 & 42.85 $\pm$ 2.01 & 99.80 $\pm$ 0.01 & 59.94 $\pm$ 1.98 & 4.98 $\pm$ 0.42 \\
+cadets & benign-q0.9825 & 1000, max_samples=0.5 & 96.45 $\pm$ 0.17 & 40.97 $\pm$ 0.65 & 99.82 $\pm$ 0.01 & 58.09 $\pm$ 0.65 & 5.37 $\pm$ 0.15 \\
+cadets & benign-q0.9825 & 500, max_samples=0.5 & 96.40 $\pm$ 0.20 & 40.44 $\pm$ 1.35 & 99.82 $\pm$ 0.01 & 57.55 $\pm$ 1.37 & 5.49 $\pm$ 0.31 \\
+cadets & benign-q0.985 & 1000, max_samples=1.0 & 96.60 $\pm$ 0.13 & 40.31 $\pm$ 1.49 & 99.82 $\pm$ 0.01 & 57.42 $\pm$ 1.49 & 5.52 $\pm$ 0.33 \\
+cadets & benign-q0.985 & 500, max_samples=1.0 & 96.43 $\pm$ 0.19 & 38.33 $\pm$ 1.57 & 99.82 $\pm$ 0.01 & 55.37 $\pm$ 1.64 & 6.01 $\pm$ 0.40 \\
+cadets & benign-q0.98 & 500, max_samples=0.5 & 96.40 $\pm$ 0.20 & 38.26 $\pm$ 0.84 & 99.83 $\pm$ 0.01 & 55.31 $\pm$ 0.87 & 6.01 $\pm$ 0.21 \\
+cadets & benign-q0.98 & 1000, max_samples=0.5 & 96.45 $\pm$ 0.17 & 38.26 $\pm$ 1.79 & 99.83 $\pm$ 0.00 & 55.30 $\pm$ 1.89 & 6.03 $\pm$ 0.48 \\
+cadets & benign-q0.9825 & 500, max_samples=1.0 & 96.43 $\pm$ 0.19 & 36.29 $\pm$ 1.62 & 99.83 $\pm$ 0.01 & 53.21 $\pm$ 1.75 & 6.56 $\pm$ 0.46 \\
+cadets & benign-q0.9825 & 1000, max_samples=1.0 & 96.60 $\pm$ 0.13 & 35.68 $\pm$ 1.93 & 99.83 $\pm$ 0.01 & 52.55 $\pm$ 2.10 & 6.74 $\pm$ 0.57 \\
+cadets & benign-q0.98 & 1000, max_samples=1.0 & 96.60 $\pm$ 0.13 & 33.41 $\pm$ 2.52 & 99.84 $\pm$ 0.01 & 50.02 $\pm$ 2.81 & 7.48 $\pm$ 0.83 \\
+cadets & benign-q0.98 & 500, max_samples=1.0 & 96.43 $\pm$ 0.19 & 33.14 $\pm$ 2.37 & 99.84 $\pm$ 0.01 & 49.73 $\pm$ 2.64 & 7.56 $\pm$ 0.77 \\
+cadets & benign-q0.9925 & 500, max_samples=1.0 & 96.43 $\pm$ 0.19 & 30.21 $\pm$ 27.38 & 59.95 $\pm$ 54.52 & 40.16 $\pm$ 36.46 & 3.63 $\pm$ 0.14 \\
+cadets & benign-q0.9925 & 500, max_samples=0.5 & 96.40 $\pm$ 0.20 & 20.84 $\pm$ 28.23 & 40.03 $\pm$ 54.53 & 27.40 $\pm$ 37.21 & 3.43 $\pm$ 0.19 \\
+cadets & benign-q0.9925 & 1000, max_samples=0.5 & 96.45 $\pm$ 0.17 & 20.71 $\pm$ 28.06 & 40.03 $\pm$ 54.53 & 27.28 $\pm$ 37.06 & 3.53 $\pm$ 0.14 \\
+\bottomrule
+\end{tabular}

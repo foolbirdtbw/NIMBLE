@@ -1,0 +1,3 @@
+dataset,variant,variant_label,seed,edge_recon,auc,precision,recall,f1,fpr,threshold,tp,fp,tn,fn
+streamspot,full,Full (GraphSAGE + Denoising),0,False,0.9984999999999999,0.970873786407767,1.0,0.9852216748768473,0.03,0.08388996483177014,100,3,97,0
+streamspot,no_denoising,w/o Denoising (GraphSAGE only),0,False,0.9984999999999999,0.970873786407767,1.0,0.9852216748768473,0.03,0.09093312283229638,100,3,97,0

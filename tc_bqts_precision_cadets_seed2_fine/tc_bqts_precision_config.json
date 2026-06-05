@@ -1,0 +1,17 @@
+{
+  "datasets": "cadets",
+  "checkpoint_dir": "tc_bqts_precision_sweep/checkpoints",
+  "cache_dir": "tc_bqts_precision_cadets_seed2\\embedding_cache",
+  "out_dir": "tc_bqts_precision_cadets_seed2_fine",
+  "seeds": "0,1,2,3,4",
+  "n_estimators": "1000,1500",
+  "max_samples": "1.0",
+  "quantiles": "0.992,0.9925,0.993,0.9935,0.994,0.9945",
+  "val_size": 100000,
+  "fit_size": 500000,
+  "device": 0,
+  "force_embed": false,
+  "force_train": false,
+  "train_seed": 2,
+  "max_epoch": 50
+}

@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(openspec-cn new *)",
+      "Bash(openspec-cn instructions *)",
+      "Bash(openspec-cn status *)"
+    ]
+  }
+}

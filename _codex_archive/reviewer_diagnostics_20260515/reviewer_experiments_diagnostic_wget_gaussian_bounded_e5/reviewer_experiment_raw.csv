@@ -1,0 +1,2 @@
+dataset,corruption,pooling,seed,checkpoint,train_time_s,peak_memory_mb,max_epoch,noise_std,bounded_noise,renorm_noise,aggregator,iforest_estimators,auc,precision,recall,f1,fpr,tp,fp,tn,fn
+wget,gaussian,typed,0,reviewer_experiments_diagnostic_wget_gaussian_bounded_e5\checkpoints\wget_gaussian_seed0.pt,52.52897262573242,3750.39990234375,5,0.2,True,True,mean,100,0.8992,0.875,0.84,0.8571428566430654,0.12,21,3,22,4

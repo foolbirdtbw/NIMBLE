@@ -1,0 +1,2 @@
+dataset,seed,checkpoint,train_time_s,auc,precision,recall,f1,fpr,threshold,tp,fp,tn,fn
+trace,0,reviewer_required_experiments_lambda5_probe\checkpoints\checkpoint-trace-seed0.pt,121.58983826637268,0.9060965844635317,0.5404615787676943,0.9998531269277091,0.7016516787343142,0.09396270581684715,0.1067799148278995,68076,57883,558138,10

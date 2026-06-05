@@ -21,6 +21,10 @@ def build_model(args):
     n_dim = args.n_dim
     e_dim = args.e_dim
     lambda_weight = getattr(args, 'lambda_weight', 1.0)  # Default to 1.0 if not specified
+    noise_std = getattr(args, 'noise_std', 0.1)
+    bounded_noise = getattr(args, 'bounded_noise', False)
+    renorm_noise = getattr(args, 'renorm_noise', False)
+    aggregator = getattr(args, 'aggregator', 'mean')
 
     model = GMAEModel(
         n_dim=n_dim,
@@ -33,22 +37,32 @@ def build_model(args):
         negative_slope=negative_slope,
         residual=True,
         noise_rate=noise_rate,
+        noise_std=noise_std,
+        bounded_noise=bounded_noise,
+        renorm_noise=renorm_noise,
         norm='BatchNorm',
         loss_fn='sce',
         alpha_l=alpha_l,
-        lambda_weight=lambda_weight
+        lambda_weight=lambda_weight,
+        aggregator=aggregator,
     )
     return model
 
 
 class GMAEModel(nn.Module):
     def __init__(self, n_dim, e_dim, hidden_dim, n_layers, n_heads, activation,
-                 feat_drop, negative_slope, residual, norm, noise_rate=0.5, noise_std=0.1, loss_fn="sce", alpha_l=2, lambda_weight=1.0):
+                 feat_drop, negative_slope, residual, norm, noise_rate=0.5,
+                 noise_std=0.1, bounded_noise=False, renorm_noise=False,
+                 loss_fn="sce", alpha_l=2, lambda_weight=1.0,
+                 aggregator='mean'):
         super(GMAEModel, self).__init__()
         self._noise_rate = noise_rate
         self._noise_std = noise_std
+        self._bounded_noise = bounded_noise
+        self._renorm_noise = renorm_noise
         self._output_hidden_size = hidden_dim
         self._lambda_weight = lambda_weight
+        self._aggregator = aggregator
         self.recon_loss = nn.BCELoss(reduction='mean')
 
         def init_weights(m):
@@ -88,6 +102,7 @@ class GMAEModel(nn.Module):
             residual=residual,
             norm=create_norm(norm),
             encoding=True,
+            aggregator=aggregator,
         )
 
         # build decoder for attribute prediction
@@ -107,6 +122,7 @@ class GMAEModel(nn.Module):
             residual=residual,
             norm=create_norm(norm),
             encoding=False,
+            aggregator=aggregator,
         )
 
 
@@ -126,6 +142,15 @@ class GMAEModel(nn.Module):
             raise NotImplementedError
         return criterion
 
+    def apply_gaussian_corruption(self, x, noise_std):
+        noisy_x = x + torch.randn_like(x) * noise_std
+        if self._bounded_noise:
+            noisy_x = noisy_x.clamp(0.0, 1.0)
+        if self._renorm_noise:
+            row_sum = noisy_x.sum(dim=-1, keepdim=True)
+            noisy_x = torch.where(row_sum > 1e-6, noisy_x / row_sum.clamp_min(1e-6), x)
+        return noisy_x
+
     def encoding_denoising(self, g, noise_rate=0.3, noise_std=0.1):
         new_g = g.clone()
         num_nodes = g.num_nodes()
@@ -136,9 +161,10 @@ class GMAEModel(nn.Module):
         noise_nodes = perm[: num_noise_nodes]
         keep_nodes = perm[num_noise_nodes:]
 
-        # Add gaussian noise to selected nodes' features
-        noise = torch.randn_like(new_g.ndata["attr"][noise_nodes]) * noise_std
-        new_g.ndata["attr"][noise_nodes] = new_g.ndata["attr"][noise_nodes] + noise
+        new_g.ndata["attr"][noise_nodes] = self.apply_gaussian_corruption(
+            new_g.ndata["attr"][noise_nodes],
+            noise_std,
+        )
 
         return new_g, (noise_nodes, keep_nodes)
 
